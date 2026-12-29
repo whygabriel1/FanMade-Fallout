@@ -15,7 +15,6 @@ var _target_node_y: float = INF
 
 func _ready() -> void:
 	add_to_group("interactable")
-	print("DEBUG: Script de puerta cargado")
 
 func _process(_delta: float) -> void:
 	if _sprite_world_y == INF:
@@ -55,21 +54,16 @@ func _point_in_polygon(point: Vector2, polygon: PackedVector2Array) -> bool:
 
 # Llamada desde el personaje al interactuar
 func interact_from_player() -> void:
-	print("DEBUG: interact_from_player() llamado")
 	if is_door_opened:
 		return
 
 	if not (animated_sprite.sprite_frames and animated_sprite.sprite_frames.has_animation("default")):
-		print("DEBUG: Animación 'default' no encontrada")
 		return
 
 	# Guardar la Y MUNDIAL del sprite ANTES de cualquier movimiento.
 	# Usamos global_position para que sea correcto independientemente de la escala.
 	_sprite_world_y  = animated_sprite.global_position.y
 	_target_node_y   = position.y - open_sort_offset
-
-	print("DEBUG: sprite world Y guardada = %.1f | target node Y = %.1f" \
-		% [_sprite_world_y, _target_node_y])
 
 	# Animación
 	animated_sprite.sprite_frames.set_animation_loop("default", false)
@@ -81,3 +75,4 @@ func interact_from_player() -> void:
 		collision.set_deferred("disabled", true)
 
 	is_door_opened = true
+	EventBus.door_state_changed.emit(self, true)

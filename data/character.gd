@@ -153,6 +153,10 @@ func _ready() -> void:
 	# ── Combat Log (Fase 4) ────────────────────────
 	_combat_log = CombatLog.new()
 	add_child(_combat_log)
+	# ── Registro global en GameState / EventBus ────
+	GameState.register_player(self)
+	EventBus.weapon_changed.emit(equipped_weapon)
+	EventBus.player_hp_changed.emit(stats.current_hp, stats.max_hp)
 	_combat_log.setup()
 
 	# ── Inventario ───────────────────────────────────────
@@ -965,6 +969,8 @@ func _toggle_fire_mode() -> void:
 		FloatingLabel.spawn(sc, global_position + Vector2(0, -48), msg, col)
 	if _combat_log:
 		_combat_log.add_entry(msg, col)
+	EventBus.fire_mode_changed.emit(_burst_mode_enabled, equipped_weapon.burst_count)
+	EventBus.combat_message.emit(msg, col)
 
 
 func _ensure_gun_juice_nodes() -> void:
@@ -1139,40 +1145,15 @@ func _sync_equipped_weapon_clip() -> void:
 
 func _perform_interact() -> void:
 	var mouse_pos = get_global_mouse_position()
-	print("Interact at: ", mouse_pos)
-	
-	# Buscar objetos interactuables
 	var nearby_objects = get_tree().get_nodes_in_group("interactable")
-	
-	print("DEBUG: Objetos interactuables encontrados: ", nearby_objects.size())
-	
 	if nearby_objects.is_empty():
-		print("DEBUG: ERROR - No hay objetos en el grupo 'interactable'")
-		print("DEBUG: Verifica que door_1.tscn tenga el script data/door_interact.gd adjunto")
 		return
-	
+
 	for obj in nearby_objects:
-		print("DEBUG: Objeto encontrado: ", obj.name, " - Tipo: ", obj.get_class())
-		
-		# Verificar si el click está dentro del área de la puerta
-		if obj.has_method("is_click_inside"):
-			if obj.is_click_inside(mouse_pos):
-				print("DEBUG: Click dentro de la puerta! Verificando método...")
-				# Si el objeto tiene el método interact_from_player, llamarlo
-				if obj.has_method("interact_from_player"):
-					print("DEBUG: Método encontrado, llamando interact_from_player()...")
-					obj.interact_from_player()
-					print("DEBUG: Interactuando con objeto: ", obj.name)
-					return
-				else:
-					print("DEBUG: ERROR - El objeto no tiene el método interact_from_player")
-			else:
-				print("DEBUG: Click fuera del área de la puerta")
-		else:
-			print("DEBUG: ERROR - El objeto no tiene el método is_click_inside")
-	
-	# Si no hay objetos interactuables, mostrar mensaje de debug
-	print("DEBUG: No se pudo interactuar con ningún objeto")
+		if obj.has_method("is_click_inside") and obj.is_click_inside(mouse_pos):
+			if obj.has_method("interact_from_player"):
+				obj.interact_from_player()
+				return
 
 # Construye animaciones idle_<dir> a partir de PNGs en idle_images_path
 func _add_directional_idle_from_images(frames: SpriteFrames) -> void:
@@ -1332,20 +1313,13 @@ func _add_directional_punch_from_images(frames: SpriteFrames) -> void:
 		else:
 			specific_punch_path += "up_punch" # Fallback
 		
-		print("DEBUG: === DIRECCIÓN ", key, " ===")
-		print("DEBUG: Base name: ", base_name)
-		print("DEBUG: Ruta específica: ", specific_punch_path)
-		
 		# Buscar frames numerados en la carpeta específica
 		while true:
 			var file_path := specific_punch_path + "/" + base_name + "_" + str(frame_number) + ".png"
-			print("DEBUG: Verificando archivo: ", file_path)
 			if FileAccess.file_exists(file_path):
 				frame_files.append(file_path)
-				print("DEBUG: ✓ Archivo encontrado: ", file_path)
 				frame_number += 1
 			else:
-				print("DEBUG: ✗ Archivo NO encontrado: ", file_path)
 				break
 		
 		# Si no hay frames numerados, buscar el archivo base sin número
@@ -1366,16 +1340,9 @@ func _add_directional_punch_from_images(frames: SpriteFrames) -> void:
 				var tex: Texture2D = load(file_path) as Texture2D
 				if tex:
 					frames.add_frame(anim_name, tex)
-			
-			print("DEBUG: Animación de golpe creada: ", anim_name, " con ", frame_files.size(), " frames")
-			print("DEBUG: Archivos encontrados: ", frame_files)
-		else:
-			print("DEBUG: No se encontraron frames para golpe en: ", specific_punch_path, " para dirección: ", key)
 
 # Construye animaciones walk_<dir> desde la carpeta up_walk (para modo carpetas)
 func _build_walk_animations_from_up_walk(frames: SpriteFrames) -> void:
-	print("DEBUG: Iniciando _build_walk_animations_from_up_walk")
-	
 	# Mapeo de direcciones a nombres de archivo base
 	var filename_by_dir: Dictionary = {
 		"S": "down_right", # base name without number
@@ -1391,7 +1358,6 @@ func _build_walk_animations_from_up_walk(frames: SpriteFrames) -> void:
 	# Buscar carpetas de walk en character_vault1
 	var base_dir := DirAccess.open(idle_base_path)
 	if not base_dir:
-		print("DEBUG: No se pudo abrir idle_base_path: ", idle_base_path)
 		return
 		
 	var walk_folders: Array = []
@@ -1400,11 +1366,8 @@ func _build_walk_animations_from_up_walk(frames: SpriteFrames) -> void:
 	while folder_name != "":
 		if base_dir.current_is_dir() and folder_name.contains("walk"):
 			walk_folders.append(folder_name)
-			print("DEBUG: Carpeta de walk detectada: ", folder_name)
 		folder_name = base_dir.get_next()
 	base_dir.list_dir_end()
-	
-	print("DEBUG: Carpetas de walk encontradas: ", walk_folders)
 	
 	# Para cada dirección, buscar frames en las carpetas de walk
 	for key_variant in filename_by_dir.keys():
@@ -1435,8 +1398,6 @@ func _build_walk_animations_from_up_walk(frames: SpriteFrames) -> void:
 				if FileAccess.file_exists(base_file):
 					frame_files.append(base_file)
 		
-		print("DEBUG: Para ", anim_name, " se encontraron ", frame_files.size(), " frames")
-		
 		# Crear animación con todos los frames encontrados
 		if frame_files.size() > 0:
 			if frames.has_animation(anim_name):
@@ -1449,8 +1410,6 @@ func _build_walk_animations_from_up_walk(frames: SpriteFrames) -> void:
 				var tex: Texture2D = load(file_path) as Texture2D
 				if tex:
 					frames.add_frame(anim_name, tex)
-			
-			print("DEBUG: Animación ", anim_name, " creada con ", frames.get_frame_count(anim_name), " frames")
 
 func _on_animation_finished() -> void:
 	if sprite and sprite.animation.begins_with("reload_"):
@@ -1471,9 +1430,15 @@ func _on_animation_finished() -> void:
 #  S.P.E.C.I.A.L. — Callbacks y helpers
 # ─────────────────────────────────────────────────────────
 
+func _exit_tree() -> void:
+	GameState.unregister_player(self)
+
 ## Llamado automáticamente cuando cualquier atributo S.P.E.C.I.A.L. cambia.
 func _on_stats_changed() -> void:
 	_apply_stats_to_movement()
+	if stats:
+		EventBus.player_stats_changed.emit()
+		EventBus.player_hp_changed.emit(stats.current_hp, stats.max_hp)
 	
 	if stats and stats.is_dead() and not _is_dead:
 		die()
@@ -1487,7 +1452,7 @@ func _apply_stats_to_movement() -> void:
 ## Maneja la muerte del jugador
 func die() -> void:
 	_is_dead = true
-	print("DEBUG: ¡El jugador ha muerto!")
+	EventBus.player_died.emit()
 	
 	# Mostrar HUD de Game Over
 	var go_hud = GameOverHUD.new()
@@ -1564,62 +1529,16 @@ func _apply_pending_weapon_swap() -> void:
 			if _attack_hud:
 				_attack_hud.update_weapon(equipped_weapon)
 
-## Elimina todas las animaciones del arma (shoot, reload, draw, idle)
+## Elimina todas las animaciones del arma (shoot, single, reload, draw, idle)
 func _clear_shoot_animations() -> void:
-	if sprite.sprite_frames == null:
-		return
-	for anim in sprite.sprite_frames.get_animation_names():
-		if anim.begins_with("shoot_") or anim.begins_with("single_") or anim.begins_with("reload_") or anim.begins_with("draw_") or anim.begins_with("idle_weapon_"):
-			sprite.sprite_frames.remove_animation(anim)
+	PlayerAnimator.clear_weapon_animations(sprite)
 
-## Carga las animaciones de disparo, recarga, draw e idle de arma.
+## Carga las animaciones de disparo, tiro único, recarga, draw e idle de arma.
 func _load_weapon_shoot_animations(folder_name: String) -> void:
 	if folder_name == "" or sprite.sprite_frames == null:
 		return
 	_clear_shoot_animations()
-	_add_directional_shoot_from_images(sprite.sprite_frames, folder_name)
-	_add_directional_single_from_images(sprite.sprite_frames, folder_name)
-	_add_directional_reload_from_images(sprite.sprite_frames, folder_name)
-	_add_directional_draw_from_images(sprite.sprite_frames, folder_name)
-	_add_directional_idle_weapon_from_images(sprite.sprite_frames, folder_name)
-
-## Carga animaciones single_<DIR> (tiro individual de 5 frames para SMG) desde weapon_folder/*_single/.
-func _add_directional_single_from_images(frames: SpriteFrames, weapon_folder: String) -> void:
-	var dir_mapping: Dictionary = {
-		"S": {"sub": "down_single", "file_base": "down_right"},
-		"SW": {"sub": "down_single", "file_base": "down_left"},
-		"SE": {"sub": "down_single", "file_base": "down_right"},
-		"W": {"sub": "left_single", "file_base": "left"},
-		"E": {"sub": "right_single", "file_base": "right"},
-		"NW": {"sub": "up_single", "file_base": "up_left"},
-		"NE": {"sub": "up_single", "file_base": "up_right"},
-		"N": {"sub": "up_single", "file_base": "up_right"},
-	}
-	for key_variant in dir_mapping.keys():
-		var key: String = String(key_variant)
-		var info = dir_mapping[key]
-		var folder_path: String = idle_base_path + "/" + weapon_folder + "/" + String(info["sub"])
-		var file_base: String = String(info["file_base"])
-		var anim_name: String = "single_" + key
-		var frame_files: Array = []
-		var frame_number := 1
-		while true:
-			var file_path := folder_path + "/" + file_base + "_" + str(frame_number) + ".png"
-			if FileAccess.file_exists(file_path):
-				frame_files.append(file_path)
-				frame_number += 1
-			else:
-				break
-		if frame_files.size() > 0:
-			if frames.has_animation(anim_name):
-				frames.remove_animation(anim_name)
-			frames.add_animation(anim_name)
-			frames.set_animation_loop(anim_name, false)
-			frames.set_animation_speed(anim_name, 9.0)
-			for file_path in frame_files:
-				var tex: Texture2D = load(file_path) as Texture2D
-				if tex:
-					frames.add_frame(anim_name, tex)
+	PlayerAnimator.load_weapon_animations(sprite.sprite_frames, idle_base_path, folder_name)
 
 ## Reproduce la animación de desenfunde si existe para la dirección actual.
 ## Si no existe, no pasa nada.
@@ -1632,160 +1551,3 @@ func _try_play_draw_animation() -> void:
 			sprite.sprite_frames.get_frame_count(draw_anim) > 0:
 		_is_drawing = true
 		sprite.play(draw_anim)
-
-## Carga animaciones shoot_<DIR> desde weapon_folder/up_shoot/, down_shoot/, etc.
-## Misma convención de nombres que walk y run.
-func _add_directional_shoot_from_images(frames: SpriteFrames, weapon_folder: String) -> void:
-	var dir_mapping: Dictionary = {
-		"S": {"sub": "down_shoot", "file_base": "down_right"},
-		"SW": {"sub": "down_shoot", "file_base": "down_left"},
-		"SE": {"sub": "down_shoot", "file_base": "down_right"},
-		"W": {"sub": "left_shoot", "file_base": "left"},
-		"E": {"sub": "right_shoot", "file_base": "right"},
-		"NW": {"sub": "up_shoot", "file_base": "up_left"},
-		"NE": {"sub": "up_shoot", "file_base": "up_right"},
-		"N": {"sub": "up_shoot", "file_base": "up_right"},
-	}
-	for key_variant in dir_mapping.keys():
-		var key: String = String(key_variant)
-		var info = dir_mapping[key]
-		var folder_path: String = idle_base_path + "/" + weapon_folder + "/" + String(info["sub"])
-		var file_base: String = String(info["file_base"])
-		var anim_name: String = "shoot_" + key
-
-		var frame_files: Array = []
-		var frame_number := 1
-		while true:
-			var file_path := folder_path + "/" + file_base + "_" + str(frame_number) + ".png"
-			if FileAccess.file_exists(file_path):
-				frame_files.append(file_path)
-				frame_number += 1
-			else:
-				break
-		if frame_files.is_empty():
-			var base_file := folder_path + "/" + file_base + ".png"
-			if FileAccess.file_exists(base_file):
-				frame_files.append(base_file)
-		if frame_files.size() > 0:
-			if frames.has_animation(anim_name):
-				frames.remove_animation(anim_name)
-			frames.add_animation(anim_name)
-			frames.set_animation_loop(anim_name, false) # Sin loop: disparo único
-			frames.set_animation_speed(anim_name, 8.0)
-			for file_path in frame_files:
-				var tex: Texture2D = load(file_path) as Texture2D
-				if tex:
-					frames.add_frame(anim_name, tex)
-
-## Carga animaciones reload_<DIR> desde weapon_folder/up_reload/, down_reload/, etc.
-func _add_directional_reload_from_images(frames: SpriteFrames, weapon_folder: String) -> void:
-	var dir_mapping: Dictionary = {
-		"S": {"sub": "down_reload", "file_base": "down_right"},
-		"SW": {"sub": "down_reload", "file_base": "down_left"},
-		"SE": {"sub": "down_reload", "file_base": "down_right"},
-		"W": {"sub": "left_reload", "file_base": "left"},
-		"E": {"sub": "right_reload", "file_base": "right"},
-		"NW": {"sub": "up_reload", "file_base": "up_left"},
-		"NE": {"sub": "up_reload", "file_base": "up_right"},
-		"N": {"sub": "up_reload", "file_base": "up_right"},
-	}
-	for key_variant in dir_mapping.keys():
-		var key: String = String(key_variant)
-		var info = dir_mapping[key]
-		var folder_path: String = idle_base_path + "/" + weapon_folder + "/" + String(info["sub"])
-		var file_base: String = String(info["file_base"])
-		var anim_name: String = "reload_" + key
-
-		var frame_files: Array = []
-		var frame_number := 1
-		while true:
-			var file_path := folder_path + "/" + file_base + "_" + str(frame_number) + ".png"
-			if FileAccess.file_exists(file_path):
-				frame_files.append(file_path)
-				frame_number += 1
-			else:
-				break
-		if frame_files.is_empty():
-			var base_file := folder_path + "/" + file_base + ".png"
-			if FileAccess.file_exists(base_file):
-				frame_files.append(base_file)
-		if frame_files.size() > 0:
-			if frames.has_animation(anim_name):
-				frames.remove_animation(anim_name)
-			frames.add_animation(anim_name)
-			frames.set_animation_loop(anim_name, false) # Sin loop
-			frames.set_animation_speed(anim_name, 6.0)
-			for file_path in frame_files:
-				var tex: Texture2D = load(file_path) as Texture2D
-				if tex:
-					frames.add_frame(anim_name, tex)
-
-## Carga animaciones draw_<DIR> desde weapon_folder/up_draw/, down_draw/, etc.
-func _add_directional_draw_from_images(frames: SpriteFrames, weapon_folder: String) -> void:
-	var dir_mapping: Dictionary = {
-		"S": {"sub": "down_draw", "file_base": "down_right"},
-		"SW": {"sub": "down_draw", "file_base": "down_left"},
-		"SE": {"sub": "down_draw", "file_base": "down_right"},
-		"W": {"sub": "left_draw", "file_base": "left"},
-		"E": {"sub": "right_draw", "file_base": "right"},
-		"NW": {"sub": "up_draw", "file_base": "up_left"},
-		"NE": {"sub": "up_draw", "file_base": "up_right"},
-		"N": {"sub": "up_draw", "file_base": "up_right"},
-	}
-	for key_variant in dir_mapping.keys():
-		var key: String = String(key_variant)
-		var info = dir_mapping[key]
-		var folder_path: String = idle_base_path + "/" + weapon_folder + "/" + String(info["sub"])
-		var file_base: String = String(info["file_base"])
-		var anim_name: String = "draw_" + key
-
-		var frame_files: Array = []
-		var frame_number := 1
-		while true:
-			var file_path := folder_path + "/" + file_base + "_" + str(frame_number) + ".png"
-			if FileAccess.file_exists(file_path):
-				frame_files.append(file_path)
-				frame_number += 1
-			else:
-				break
-		if frame_files.is_empty():
-			var base_file := folder_path + "/" + file_base + ".png"
-			if FileAccess.file_exists(base_file):
-				frame_files.append(base_file)
-		if frame_files.size() > 0:
-			if frames.has_animation(anim_name):
-				frames.remove_animation(anim_name)
-			frames.add_animation(anim_name)
-			frames.set_animation_loop(anim_name, false) # Sin loop
-			frames.set_animation_speed(anim_name, 5.0)
-			for file_path in frame_files:
-				var tex: Texture2D = load(file_path) as Texture2D
-				if tex:
-					frames.add_frame(anim_name, tex)
-
-## Carga idle_<DIR> cuando tiene arma desde arma_folder/
-func _add_directional_idle_weapon_from_images(frames: SpriteFrames, weapon_folder: String) -> void:
-	var filename_by_dir: Dictionary = {
-		"S": "down_right.png",
-		"SW": "down_left.png",
-		"SE": "down_right.png",
-		"W": "left.png",
-		"E": "right.png",
-		"NW": "up_left.png",
-		"NE": "up_right.png",
-		"N": "up_right.png"
-	}
-	var folder_path: String = idle_base_path + "/" + weapon_folder
-	for key_variant in filename_by_dir.keys():
-		var key: String = String(key_variant)
-		var file_path := folder_path + "/" + String(filename_by_dir[key])
-		if FileAccess.file_exists(file_path):
-			var tex: Texture2D = load(file_path) as Texture2D
-			if tex:
-				var anim_name: String = "idle_weapon_" + key
-				if frames.has_animation(anim_name):
-					frames.remove_animation(anim_name)
-				frames.add_animation(anim_name)
-				frames.set_animation_loop(anim_name, false)
-				frames.add_frame(anim_name, tex)
-				frames.set_animation_speed(anim_name, 6.0)

@@ -15,9 +15,11 @@ var _inventory: Inventory = null ## Para leer cantidad de balas
 var _panel: PanelContainer
 var _weapon_lbl: Label
 var _ammo_lbl: Label ## Muestra balas restantes
+var _mode_lbl: Label ## Indicador SINGLE / BURST (F)
 var _cd_bar: ProgressBar
 var _ap_bar: ProgressBar
 var _status_lbl: Label
+var _is_burst_mode: bool = false
 
 # ── Estado ───────────────────────────────────────────────
 var _was_ready: bool = true
@@ -33,6 +35,17 @@ func setup(stats: CharacterStats, character: Node, weapon: WeaponData, inv: Inve
 	_inventory = inv
 	layer = 64 # Encima del juego, debajo del debug HUD (128)
 	_build_ui()
+	_refresh_mode_label()
+	if not EventBus.fire_mode_changed.is_connected(_on_fire_mode_changed):
+		EventBus.fire_mode_changed.connect(_on_fire_mode_changed)
+	if not EventBus.weapon_changed.is_connected(_on_weapon_changed):
+		EventBus.weapon_changed.connect(_on_weapon_changed)
+
+func _exit_tree() -> void:
+	if EventBus.fire_mode_changed.is_connected(_on_fire_mode_changed):
+		EventBus.fire_mode_changed.disconnect(_on_fire_mode_changed)
+	if EventBus.weapon_changed.is_connected(_on_weapon_changed):
+		EventBus.weapon_changed.disconnect(_on_weapon_changed)
 
 # ─────────────────────────────────────────────────────────
 #   Construcción de la UI
@@ -78,6 +91,13 @@ func _build_ui() -> void:
 	_ammo_lbl.text = "" # Vacío hasta que haya arma ranged
 	_ammo_lbl.visible = true # Siempre visible para no cambiar el tamaño del panel
 	vbox.add_child(_ammo_lbl)
+
+	# ── Indicador de modo de fuego (solo armas con ráfaga) ──
+	_mode_lbl = Label.new()
+	_mode_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_mode_lbl.add_theme_font_size_override("font_size", 10)
+	_mode_lbl.visible = false
+	vbox.add_child(_mode_lbl)
 
 	# ── Barra de cooldown ────────────────────────────────
 	_cd_bar = ProgressBar.new()
@@ -245,6 +265,29 @@ func update_weapon(weapon: WeaponData) -> void:
 	# Limpiar texto de munición al cambiar arma (se actualizará en _process)
 	if _ammo_lbl:
 		_ammo_lbl.text = ""
+	_refresh_mode_label()
+
+func _on_weapon_changed(weapon: Resource) -> void:
+	if weapon is WeaponData or weapon == null:
+		update_weapon(weapon as WeaponData)
+
+func _on_fire_mode_changed(is_burst: bool, _burst_count: int) -> void:
+	_is_burst_mode = is_burst
+	_refresh_mode_label()
+
+func _refresh_mode_label() -> void:
+	if not _mode_lbl:
+		return
+	if _weapon != null and _weapon.is_ranged and _weapon.burst_count > 1:
+		_mode_lbl.visible = true
+		if _is_burst_mode:
+			_mode_lbl.text = "[F] BURST %d" % _weapon.burst_count
+			_mode_lbl.add_theme_color_override("font_color", Color(1.0, 0.78, 0.25))
+		else:
+			_mode_lbl.text = "[F] SINGLE"
+			_mode_lbl.add_theme_color_override("font_color", Color(0.65, 0.92, 1.0))
+	else:
+		_mode_lbl.visible = false
 
 # ─────────────────────────────────────────────────────────
 #   Helper de color de barra

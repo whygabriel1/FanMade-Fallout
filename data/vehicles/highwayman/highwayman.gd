@@ -386,6 +386,7 @@ func _enter_vehicle(player: CharacterBody2D) -> void:
 	_startup_step = 0
 	_anim_frame = COL_OFF
 	_anim_timer = 0.0
+	GameState.enter_vehicle(self)
 
 
 func _exit_vehicle() -> void:
@@ -409,6 +410,7 @@ func _exit_vehicle() -> void:
 	if player_cam:
 		player_cam.enabled = true
 		player_cam.make_current()
+	GameState.exit_vehicle()
 
 
 func _get_heading_vector() -> Vector2:
