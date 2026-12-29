@@ -1,0 +1,35 @@
+{
+  "canvas_size": 128,
+  "anchor": [
+    64,
+    127
+  ],
+  "animations": {
+    "NMLTHRHH": {
+      "folder": "nmlthrhh_pistol_aim",
+      "label": "pistol_aim",
+      "fps": 8,
+      "directions": {
+        "up_right": 4,
+        "right": 4,
+        "down_right": 4,
+        "down_left": 4,
+        "left": 4,
+        "up_left": 4
+      }
+    },
+    "NMLTHRHI": {
+      "folder": "nmlthrhi_pistol_shoot",
+      "label": "pistol_shoot",
+      "fps": 10,
+      "directions": {
+        "up_right": 3,
+        "right": 3,
+        "down_right": 3,
+        "down_left": 3,
+        "left": 3,
+        "up_left": 3
+      }
+    }
+  }
+}

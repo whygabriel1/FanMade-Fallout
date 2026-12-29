@@ -1,0 +1,39 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/entities/npc/npc.gd" id="1_npc_script"]
+[ext_resource type="Texture2D" path="res://data/npc/doctor/nmdoccaa_unarmed_idle/down_right_1.png" id="2_doc"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_doc"]
+radius = 18.0
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_doc"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_doc")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="DocMorales" type="StaticBody2D"]
+z_index = 1
+script = ExtResource("1_npc_script")
+npc_name = "Doc Morales"
+sprite_folder = "res://data/npc/doctor"
+idle_subfolder = "nmdoccaa_unarmed_idle"
+sprite_scale = Vector2(1.65, 1.55)
+quest_target_kills = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -14)
+shape = SubResource("CircleShape2D_doc")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, 0)
+scale = Vector2(1.65, 1.55)
+offset = Vector2(0, -64)
+sprite_frames = SubResource("SpriteFrames_doc")
+

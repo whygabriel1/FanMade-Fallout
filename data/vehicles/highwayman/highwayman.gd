@@ -64,6 +64,7 @@ var _exhaust_r: CPUParticles2D = null
 
 enum EngineState { OFF, STARTING, RUNNING }
 var _engine_state: EngineState = EngineState.OFF
+var _engine_audio: AudioStreamPlayer = null
 var _anim_frame: int = 0
 var _anim_timer: float = 0.0
 
@@ -346,10 +347,12 @@ func _update_engine_animation(delta: float) -> void:
 				if _startup_step >= STARTUP_SEQ.size():
 					_anim_frame = COL_IDLE
 					_engine_state = EngineState.RUNNING
+					_start_engine_audio()
 					return
 			_anim_frame = STARTUP_SEQ[clampi(_startup_step, 0, STARTUP_SEQ.size() - 1)]
 		EngineState.RUNNING:
 			var abs_spd := absf(_speed)
+			_update_engine_audio(abs_spd)
 			# Frenado / cabeceo hacia adelante (trompa abajo, ruedas rectas)
 			if (_speed > 35.0 and _last_throttle < 0.0) or (_speed < -35.0 and _last_throttle > 0.0):
 				_anim_frame = COL_BRAKE_DIVE
@@ -386,6 +389,7 @@ func _enter_vehicle(player: CharacterBody2D) -> void:
 	_startup_step = 0
 	_anim_frame = COL_OFF
 	_anim_timer = 0.0
+	AudioManager.play_sfx("car_start", -1.0, 0.02)
 	GameState.enter_vehicle(self)
 
 
@@ -398,6 +402,7 @@ func _exit_vehicle() -> void:
 	_speed = 0.0
 	_engine_state = EngineState.OFF
 	_anim_frame = 0
+	_stop_engine_audio()
 
 	var side_vec := _get_heading_vector().rotated(PI * 0.5)
 	exiting.global_position = global_position + side_vec * 95.0
@@ -415,6 +420,47 @@ func _exit_vehicle() -> void:
 
 func _get_heading_vector() -> Vector2:
 	return Vector2(sin(_heading_rad), cos(_heading_rad))
+
+
+func _ensure_engine_audio() -> void:
+	if _engine_audio != null:
+		return
+	var path := "res://data/audio/sfx/v8_engine_loop.wav"
+	if not ResourceLoader.exists(path):
+		return
+	var stream := load(path) as AudioStreamWAV
+	if stream == null:
+		return
+	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.loop_begin = 0
+	var sample_count := int(stream.data.size() / 2)
+	if sample_count > 0:
+		stream.loop_end = sample_count
+	_engine_audio = AudioStreamPlayer.new()
+	_engine_audio.name = "V8EngineLoop"
+	_engine_audio.stream = stream
+	_engine_audio.volume_db = -14.0
+	_engine_audio.pitch_scale = 0.78
+	add_child(_engine_audio)
+
+
+func _start_engine_audio() -> void:
+	_ensure_engine_audio()
+	if _engine_audio and not _engine_audio.playing:
+		_engine_audio.play()
+
+
+func _stop_engine_audio() -> void:
+	if _engine_audio and _engine_audio.playing:
+		_engine_audio.stop()
+
+
+func _update_engine_audio(abs_spd: float) -> void:
+	if _engine_audio == null or not _engine_audio.playing:
+		return
+	var t := clampf(abs_spd / maxf(max_speed, 1.0), 0.0, 1.0)
+	_engine_audio.pitch_scale = lerpf(0.78, 1.75, t)
+	_engine_audio.volume_db = lerpf(-14.0, -4.5, t)
 
 
 func _apply_sprite_frame() -> void:

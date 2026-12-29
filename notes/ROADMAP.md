@@ -16,37 +16,41 @@ Objetivo del **Vertical Slice**: una zona corta pero **completa y pulida** (5–
 
 ---
 
-## 🔄 Fase Actual — `v0.6.0`: Limpieza, Backend y Estabilidad
+## ✅ `v0.6.0` Completado — Limpieza, Backend y Estabilidad
 - [x] Eliminar residuo `game_scene.tscn5074973894.tmp` y limpiar `print("DEBUG...")` masivos (`character.gd` y `door_interact.gd`).
 - [x] Añadir `.gdignore` a `data/character_vault_auto/` para acelerar Godot.
-- [ ] Migrar carpetas según `ARCHITECTURE_PROPOSAL.md` (desde el FileSystem de Godot).
+- [x] Reorganizar raíz en `docs/`, `notes/` y `scenes/{entities,interactables,world}/` conservando `uid://`.
 - [x] Crear Autoloads **`EventBus`** y **`GameState`** registrados en `project.godot`.
-- [x] Conectar `character.gd`, `highwayman.gd` y `door_interact.gd` a `EventBus`/`GameState`.
-- [ ] Dividir `character.gd` en `player.gd` + `player_animator.gd` + `player_combat.gd`.
-- [ ] Corregir `z_index` de `door_1` al abrir/cerrar para que no se dibuje sobre paredes/jugador.
+- [x] Conectar `character.gd`, `highwayman.gd`, `door_interact.gd`, `AttackHUD` y `CombatLog` a `EventBus`/`GameState`.
+- [x] Extraer módulos `PlayerAnimator` (`src/entities/player/player_animator.gd`) y `PlayerCombat` (`src/entities/player/player_combat.gd`).
 
 ---
 
-## ⚔️ `v0.7.0`: Enemigos Reales y Combate del Vertical Slice
-- [ ] Reemplazar el sprite rojo placeholder de `Enemy` usando sprites convertidos con `frm_to_godot.py` (ej. *Raider / Leather Armor* + muerte `BA/BB`).
-- [ ] IA enemiga básica: patrulla → detección → cobertura/avance → disparo ranged o melé.
-- [ ] Cadáver saqueable (*lootable corpse*) al morir un enemigo reutilizando `LootWindow`.
+## 🔄 Fase Actual — `v0.7.0`: Enemigos Reales y Combate del Vertical Slice
+- [x] Reemplazar el sprite rojo placeholder de `Enemy` usando sprites convertidos con `frm_to_godot.py` (**Hormiga Gigante** `MAANTT*` → `data/enemy/giant_ant/`, 330 PNGs).
+- [x] IA enemiga básica mejorada: patrulla → detección → persecución → golpe/mordisco + animaciones `hit`.
+- [x] Cadáver saqueable (*lootable corpse*) al morir un enemigo reutilizando `LootWindow` (persistente en el suelo estilo Fallout).
 - [x] Mostrar indicador visual del modo de fuego (`SINGLE` / `BURST 10`) dentro de `AttackHUD`.
-- [ ] Balanceo de daño/precisión entre Puños, Cuchillo, Pistola 10mm y SMG 10mm.
+- [x] Balanceo con estadísticas oficiales de **Fallout 2** (`.pro` / wiki): `Hormiga Gigante` (6 HP), `Rata Gigante` (6 HP), `Raider` melé/pistola con `Leather Armor` (35 HP, AC 15, DT 2, DR 25%, pistola 10mm `5–12`).
 
 ---
 
 ## 🗣️ `v0.8.0`: NPCs, Diálogo y Mini-Quest
-- [ ] Sistema de diálogo sencillo basado en `Resource` / JSON (nombre, retrato, líneas, opciones y checks básicos de `S.P.E.C.I.A.L.`).
-- [ ] 1 NPC con una mini-misión de 2–3 pasos (ej. *recuperar un repuesto/célula para encender el Highwayman o despejar el puesto de Raiders*).
-- [ ] Objetivo activo discreto en HUD.
+- [x] Sistema de diálogo sencillo estilo Fallout (`DialoguePanel` + `NPC` en `src/systems/dialogue/` y `src/entities/npc/`).
+- [x] 1 NPC (**Doc Morales**, `scenes/entities/npc_doctor.tscn`) con mini-misión *"Despeja la zona"* (hablar → eliminar 2 enemigos → recibir `50 Caps + 2 Stimpaks`).
+- [x] Objetivo activo discreto en HUD (`QuestHUD` conectado a `EventBus.quest_updated`).
 
 ---
 
 ## 🚗 `v0.9.0`: Zona Jugable, Audio y Highwayman Integrado
 - [ ] Escena `vertical_slice.tscn` con composición cuidada (suelo texturizado, muro/portón, puesto de Raiders, cofre, NPC y espacio real para conducir el Highwayman).
 - [ ] Ajustar `run/main_scene` en `project.godot` a la pantalla de inicio o al Vertical Slice.
-- [ ] SFX básicos: pasos, pistola, ráfaga SMG, recarga, cofre, puerta, arranque y motor del Highwayman, impacto/muerte.
+- [x] SFX básicos: **15 `.ACM` originales de Fallout 2** convertidos a `.WAV` (`data/audio/sfx/`) y conectados vía **`AudioManager`** (clics UI, pistola, SMG, recarga sincronizada al 80%, cofre, puerta, arranque del Highwayman, ataques y muertes) + loop V8 procedural.
+- [ ] **Deuda técnica de audio:** reemplazar `v8_engine_loop.wav` procedural por un sample V8 real de los 50 (libre de derechos) y pulir el último detalle/blip de audio pendiente.
+- [x] **Inventario moderno HD:** `invbox_modern_hd.png` (Blender 3D) montado en `InventoryWindowHD` con filtros, íconos reales de `art/inven/`, vista previa del Morador, equipo y detalles CRT.
+- [x] **LootWindow moderno HD:** `lootbox_modern_hd.png` (Blender 3D + Bayer 1998) montado en `data/loot_window.gd` con `MORADOR`, `SAQUEO`, `← TODO`, íconos y fuentes reales.
+- [ ] **Deuda de arte UI / HUD:** extraer retrato de **Doc Morales** (`art/heads/`) y pulir `AttackHUD`.
+- [ ] **Targeted Shots (`V`):** cámara lenta en tiempo real para elegir zona (ojos, cabeza, brazos, piernas, torso) con penalización de precisión y mayor cooldown/`STA`.
 - [ ] Sistema de guardado/carga mínimo (posición, HP, inventario, estado de quest, posición del Highwayman).
 - [ ] Verificación de `OBB_Isometric` del Highwayman contra esquinas y portón (`debug_show_obb`).
 

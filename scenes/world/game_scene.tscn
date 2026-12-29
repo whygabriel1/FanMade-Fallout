@@ -9,6 +9,9 @@
 [ext_resource type="PackedScene" uid="uid://mwdi7ihgqgm" path="res://scenes/interactables/door_1.tscn" id="6_kdryc"]
 [ext_resource type="PackedScene" uid="uid://comeeb2440x11" path="res://scenes/interactables/pilar.tscn" id="8_e35lh"]
 [ext_resource type="PackedScene" uid="uid://c7gbvux45w7et" path="res://scenes/entities/highwayman.tscn" id="9_highwayman"]
+[ext_resource type="PackedScene" path="res://scenes/entities/enemy_giant_rat.tscn" id="10_p00gn"]
+[ext_resource type="PackedScene" path="res://scenes/entities/npc_doctor.tscn" id="12_3x0to"]
+[ext_resource type="PackedScene" path="res://scenes/entities/enemy_raider_pistol.tscn" id="12_lcl4k"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6e45b"]
 texture = ExtResource("1_v1wow")
@@ -70,7 +73,6 @@ tile_set = SubResource("TileSet_udeyl")
 position = Vector2(290, 232)
 
 [node name="Enemy" parent="." unique_id=903833138 instance=ExtResource("4_e35lh")]
-z_index = 1
 y_sort_enabled = true
 position = Vector2(873, 730)
 
@@ -121,3 +123,12 @@ shape = SubResource("RectangleShape2D_6e45b")
 [node name="Highwayman" parent="." unique_id=1530276330 instance=ExtResource("9_highwayman")]
 z_index = 1
 position = Vector2(740, 560)
+
+[node name="GiantRat" parent="." unique_id=1812003643 instance=ExtResource("10_p00gn")]
+position = Vector2(1622, 274)
+
+[node name="DocMorales" parent="." unique_id=506911715 instance=ExtResource("12_3x0to")]
+position = Vector2(1224, 93)
+
+[node name="RaiderPistol" parent="." unique_id=293373327 instance=ExtResource("12_lcl4k")]
+position = Vector2(132, 1100)

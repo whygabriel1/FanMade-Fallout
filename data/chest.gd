@@ -127,6 +127,7 @@ func _try_open() -> void:
 		return
 
 	_is_open = true
+	AudioManager.play_sfx("chest_open", -2.0, 0.03)
 	opened.emit(self)
 
 	_find_player()

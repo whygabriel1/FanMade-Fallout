@@ -1,0 +1,35 @@
+{
+  "canvas_size": 128,
+  "anchor": [
+    64,
+    127
+  ],
+  "animations": {
+    "NMDOCCAA": {
+      "folder": "nmdoccaa_unarmed_idle",
+      "label": "unarmed_idle",
+      "fps": 10,
+      "directions": {
+        "up_right": 12,
+        "right": 12,
+        "down_right": 12,
+        "down_left": 12,
+        "left": 12,
+        "up_left": 12
+      }
+    },
+    "NMDOCCAB": {
+      "folder": "nmdoccab_unarmed_walk",
+      "label": "unarmed_walk",
+      "fps": 10,
+      "directions": {
+        "up_right": 8,
+        "right": 8,
+        "down_right": 8,
+        "down_left": 8,
+        "left": 8,
+        "up_left": 8
+      }
+    }
+  }
+}

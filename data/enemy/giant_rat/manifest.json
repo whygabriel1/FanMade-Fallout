@@ -1,0 +1,74 @@
+{
+  "canvas_size": 128,
+  "anchor": [
+    64,
+    127
+  ],
+  "animations": {
+    "MASRATAA": {
+      "folder": "masrataa_unarmed_idle",
+      "label": "unarmed_idle",
+      "fps": 8,
+      "directions": {
+        "up_right": 8,
+        "right": 8,
+        "down_right": 8,
+        "down_left": 8,
+        "left": 8,
+        "up_left": 8
+      }
+    },
+    "MASRATAB": {
+      "folder": "masratab_unarmed_walk",
+      "label": "unarmed_walk",
+      "fps": 14,
+      "directions": {
+        "up_right": 5,
+        "right": 5,
+        "down_right": 5,
+        "down_left": 5,
+        "left": 5,
+        "up_left": 5
+      }
+    },
+    "MASRATAO": {
+      "folder": "masratao_hit_front",
+      "label": "hit_front",
+      "fps": 10,
+      "directions": {
+        "up_right": 3,
+        "right": 3,
+        "down_right": 3,
+        "down_left": 3,
+        "left": 3,
+        "up_left": 3
+      }
+    },
+    "MASRATAQ": {
+      "folder": "masrataq_unarmed_punch",
+      "label": "unarmed_punch",
+      "fps": 10,
+      "directions": {
+        "up_right": 4,
+        "right": 4,
+        "down_right": 4,
+        "down_left": 4,
+        "left": 4,
+        "up_left": 4
+      }
+    },
+    "MASRATRA": {
+      "folder": "masratra_ra",
+      "label": "ra",
+      "fps": 8,
+      "directions": {
+        "up_right": 1,
+        "right": 1,
+        "down_right": 1,
+        "down_left": 1,
+        "left": 1,
+        "up_left": 1
+      }
+    }
+  }
+}

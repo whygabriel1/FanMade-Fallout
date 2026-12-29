@@ -75,4 +75,5 @@ func interact_from_player() -> void:
 		collision.set_deferred("disabled", true)
 
 	is_door_opened = true
+	AudioManager.play_sfx("door_open", -2.0, 0.02)
 	EventBus.door_state_changed.emit(self, true)

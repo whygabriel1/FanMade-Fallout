@@ -1,0 +1,62 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" uid="uid://brpg020guvlw4" path="res://data/enemy.gd" id="1_enemy_script"]
+[ext_resource type="Texture2D" path="res://data/enemy/raider_leather/nmlthrha_pistol_idle/down_right_1.png" id="2_raider_pistol"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_raider_p"]
+radius = 18.0
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_raider_p"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_raider_pistol")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="RaiderPistol" type="CharacterBody2D"]
+z_index = 1
+motion_mode = 1
+script = ExtResource("1_enemy_script")
+enemy_name = "Raider (Pistola)"
+melee_range = 66.0
+min_player_gap = 56.0
+is_ranged = true
+attack_range = 240.0
+weapon_damage_min = 5
+weapon_damage_max = 12
+collision_radius = 18.0
+sprite_folder = "res://data/enemy/raider_leather"
+sprite_scale = Vector2(1.65, 1.55)
+hp_bar_y = -114.0
+anim_idle = "nmlthrha_pistol_idle"
+anim_walk = "nmlthrhb_pistol_walk"
+anim_attack = "nmlthrhj_pistol_reload"
+anim_hit = "nmlthrao_hit_front"
+anim_death = "nmlthrba_death_front"
+base_str = 6
+base_per = 6
+base_end = 5
+base_cha = 3
+base_int = 4
+base_agi = 5
+base_lck = 6
+base_hp = 35
+base_ac = 15
+base_dt = 2
+base_dr = 0.25
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -14)
+shape = SubResource("CircleShape2D_raider_p")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, 0)
+scale = Vector2(1.65, 1.55)
+offset = Vector2(0, -64)
+sprite_frames = SubResource("SpriteFrames_raider_p")
+

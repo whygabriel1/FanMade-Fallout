@@ -1,0 +1,17 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://data/enviroment/vertical_slice_pack/walls/adb1003.png" id="1_corner"]
+
+[node name="WallAdobeCorner" type="StaticBody2D"]
+z_index = 1
+collision_layer = 1
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, -50)
+texture = ExtResource("1_corner")
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(-18, 12, 18, 12, 18, -14, -18, -14)
+

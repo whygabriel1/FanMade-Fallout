@@ -99,35 +99,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 # ── Estilos ───────────────────────────────────────────────
 func _style_panel(c: PanelContainer) -> void:
-	var s               := StyleBoxFlat.new()
-	s.bg_color          = C_BG
-	s.border_color      = C_BORDER
-	s.set_border_width_all(2)
-	s.set_corner_radius_all(5)
-	s.content_margin_left   = 24
-	s.content_margin_right  = 24
-	s.content_margin_top    = 20
-	s.content_margin_bottom = 24
-	c.add_theme_stylebox_override("panel", s)
+	c.add_theme_stylebox_override("panel", FalloutTheme.make_panel_style(true, 24.0))
 
 func _style_btn(b: Button, danger: bool) -> void:
-	var norm   := StyleBoxFlat.new()
-	norm.bg_color     = C_BTN_D if danger else C_BTN_N
-	norm.border_color = C_BORDER
-	norm.set_border_width_all(1)
-	norm.set_corner_radius_all(4)
-
-	var hov    := StyleBoxFlat.new()
-	hov.bg_color      = Color(0.5, 0.15, 0.1) if danger else C_BTN_H
-	hov.border_color  = C_GOLD if not danger else Color(1.0, 0.4, 0.3)
-	hov.set_border_width_all(1)
-	hov.set_corner_radius_all(4)
-
-	b.add_theme_stylebox_override("normal",  norm)
-	b.add_theme_stylebox_override("hover",   hov)
-	b.add_theme_stylebox_override("pressed", hov)
-	b.add_theme_color_override("font_color",
-		Color(1.0, 0.5, 0.4) if danger else C_TEXT)
+	FalloutTheme.style_button(b, danger)
 	b.add_theme_font_size_override("font_size", 15)
 
 func _style_sep(sep: HSeparator) -> void:

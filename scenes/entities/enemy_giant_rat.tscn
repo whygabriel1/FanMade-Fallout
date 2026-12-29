@@ -1,0 +1,56 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" uid="uid://brpg020guvlw4" path="res://data/enemy.gd" id="1_enemy_script"]
+[ext_resource type="Texture2D" path="res://data/enemy/giant_rat/masrataa_unarmed_idle/down_right_1.png" id="2_rat"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_rat"]
+radius = 14.0
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_rat"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_rat")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="GiantRat" type="CharacterBody2D"]
+z_index = 1
+motion_mode = 1
+script = ExtResource("1_enemy_script")
+enemy_name = "Rata Gigante"
+collision_radius = 14.0
+sprite_folder = "res://data/enemy/giant_rat"
+sprite_scale = Vector2(1.65, 1.55)
+hp_bar_y = -44.0
+anim_idle = "masrataa_unarmed_idle"
+anim_walk = "masratab_unarmed_walk"
+anim_attack = "masrataq_unarmed_punch"
+anim_hit = "masratao_hit_front"
+anim_death = "masratra_ra"
+base_str = 2
+base_per = 2
+base_end = 1
+base_cha = 1
+base_int = 1
+base_agi = 4
+base_lck = 1
+base_hp = 6
+base_ac = 4
+base_dt = 0
+base_dr = 0.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -8)
+shape = SubResource("CircleShape2D_rat")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, 0)
+scale = Vector2(1.65, 1.55)
+offset = Vector2(0, -64)
+sprite_frames = SubResource("SpriteFrames_rat")
+

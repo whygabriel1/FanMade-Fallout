@@ -1,0 +1,48 @@
+{
+  "canvas_size": 128,
+  "anchor": [
+    64,
+    127
+  ],
+  "animations": {
+    "NMGANGAR": {
+      "folder": "nmgangar_throw",
+      "label": "throw",
+      "fps": 10,
+      "directions": {
+        "up_right": 12,
+        "right": 12,
+        "down_right": 12,
+        "down_left": 12,
+        "left": 12,
+        "up_left": 12
+      }
+    },
+    "NMGANGAS": {
+      "folder": "nmgangas_unarmed_run",
+      "label": "unarmed_run",
+      "fps": 10,
+      "directions": {
+        "up_right": 12,
+        "right": 12,
+        "down_right": 12,
+        "down_left": 12,
+        "left": 12,
+        "up_left": 12
+      }
+    },
+    "NMGANGAT": {
+      "folder": "nmgangat_unarmed_punch2",
+      "label": "unarmed_punch2",
+      "fps": 22,
+      "directions": {
+        "up_right": 11,
+        "right": 11,
+        "down_right": 11,
+        "down_left": 11,
+        "left": 11,
+        "up_left": 11
+      }
+    }
+  }
+}

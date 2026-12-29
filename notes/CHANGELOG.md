@@ -4,10 +4,36 @@ Todas las novedades relevantes de este proyecto se documentan aquí siguiendo **
 
 ## [Unreleased]
 ### Added
+- **Primer enemigo real (`v0.7.0`):** `MAANTT*.FRM` (*Hormiga Gigante*, 6 animaciones / 330 PNGs) convertido con `tools/frm_to_godot.py` a `data/enemy/giant_ant/` (`idle`, `walk`, `attack`, `hit`, `death_front`, `death_back`).
+- **Rata Gigante (`MASRAT*`) y Raider (`NMLTHR*` / `NMGANG*`)**: convertidos a `data/enemy/giant_rat/` (126 PNGs), `data/enemy/raider_leather/` (654 PNGs incluyendo pistola `HA/HB/HH/HI/HJ`) y `data/enemy/raider/` (Shi Guard, 924 PNGs).
+- `enemy.gd` ahora es *data-driven* (`@export anim_idle/walk/attack/hit/death`, `hp_bar_y`, `min_player_gap`, `is_ranged`, `attack_range`, `weapon_damage_min/max`, más grupo `"Fallout 2 Stats"`), con **combate a distancia** (`CombatSystem.resolve_ranged_attack` + fogonazo `PointLight2D`) y progreso automático de misión al morir.
+- Aplicadas estadísticas originales de **Fallout 2** a las 4 escenas enemigas: `Hormiga Gigante` (`6 HP`, `AC 4`, `0 DT`), `Rata Gigante` (`6 HP`, `AC 4`, `0 DT`), `Raider` melé y pistola (`35 HP`, `AC 15`, `DT 2`, `DR 25%`, pistola 10mm `5–12`).
+- Corregido `z_index` de cadáveres (`-1` → `0`) para que el terreno (`-1`) no tape la mitad del cuerpo.
+- Escenas listas para usar en `scenes/entities/`: `enemy_giant_rat.tscn`, `enemy_raider.tscn`, `enemy_raider_pistol.tscn` y `npc_doctor.tscn` (todas con `z_index = 1` para Y-sort correcto).
+- **LootWindow moderno HD (`lootbox_modern_hd.png`):** modelado y renderizado en Blender 3.6 (`models/lootbox_modern_hd.blend`, `1080×680` RGBA con dithering Bayer 1998 + `NEAREST`) y montado en `data/loot_window.gd` con `MORADOR`, `SAQUEO`, botón `← TODO` y botón rojo `LISTO` usando las fuentes originales de Fallout 2 (`font1.fnt` / `font3.fnt`).
+- **Fuentes originales de Fallout 2 (`.AAF` → `.fnt` + `.png`):** convertidas `font0.aaf`..`FONT4.AAF` (big-endian Interplay, con soporte completo de `Ñ`, tildes, `¿`, `¡`) a fuentes bitmap nativas de Godot 4 en `data/ui/fonts/`. `FalloutTheme` expone `get_body_font()` (`font1.fnt`) y `get_header_font()` (`font3.fnt`, grunge clásica), aplicadas a `InventoryWindowHD`, `DialoguePanel`, `QuestHUD` y botones.
+- **Inventario moderno HD (`InventoryWindowHD`):** modelado y renderizado en Blender 3.6 (`models/invbox_modern_hd.blend` → `data/ui/frames/invbox_modern_hd.png`, `1280×760` RGBA con post-proceso **Interplay 1998 Bayer dither 64 colores** y `NEAREST`), montado en `src/ui/inventory/inventory_window_hd.gd`.
+- **Tema base Fallout 2 (`FalloutTheme`):** creado `src/ui/theme/fallout_theme.gd` y aplicado a `PauseMenu`, `DialoguePanel` y `QuestHUD`. Extraídos 16 botones de UI en `data/ui/buttons/`.
+- **Pack de escenario y marcos UI (Fallout 2):** convertidos **39 PNGs** en `data/enviroment/vertical_slice_pack/` (`tiles/` 16, `walls/` 8, `scenery/` 15) y **7 marcos/paneles UI** en `data/ui/frames/` (`iface`, `invbox`, `loot`, `mainmenu`, `charwin`, `invltbox`, `invdkbox`) para usar como *9-slice* (`NinePatchRect` / `StyleBoxTexture`).
+- **Íconos reales de inventario (Fallout 2):** convertidos **10 íconos `.FRM` de `art/inven/`** a PNG transparente en `data/ui/icons/` (`10mm_pistol`, `10mm_smg`, `ammo_10mm`, `ammo_10mm_ap`, `stimpak`, `caps`, `leather_armor`, `knife`, `metal_armor`, `power_armor`), conectados a `ItemData` y renderizados en `InventoryPanel` (aplica también a `LootWindow` en cofres y cadáveres).
+- **Sistema de audio y SFX originales (`v0.9.0`):** convertidos **15 SFX `.ACM` originales de Fallout 2** a `.WAV` (`22050 Hz mono`) en `data/audio/sfx/` mediante `imageio-ffmpeg` (`interplayacm`). Creado el Autoload **`AudioManager`** (`src/autoload/audio_manager.gd`, pool de 10 reproductores + hook global en todos los `BaseButton` de la UI) y conectado a disparos (Pistola 10mm / SMG 10mm), recarga sincronizada al 80% (`right_13/14`), arranque del Highwayman + loop V8 procedural, cofre, puerta, ataques y muertes.
+- **Sistema de diálogo y mini-misión (`v0.8.0`):** `DialoguePanel` (`src/systems/dialogue/dialogue_panel.gd`), `QuestHUD` (`src/ui/hud/quest_hud.gd`), `NPC` (`src/entities/npc/npc.gd`) y sprites de **Doc Morales** (`NMDOCC*` → `data/npc/doctor/`, 120 PNGs). Incluye la mini-misión *"Despeja la zona"* (elimina 2 enemigos → recompensa de `50 Caps + 2 Stimpaks`).
+- `enemy.gd` y `scenes/entities/enemy.tscn` actualizados con animaciones direccionales reales, escala nativa `Vector2(1.65, 1.55)`, animación `hit` al recibir daño y **cadáver persistente saqueable** (`LootWindow`, estilo Fallout clásico sin desvanecer).
+
+### Planned
+- IA enemiga mejorada + cadáver saqueable (`LootWindow`) para `v0.7.0`.
+- Vertical Slice jugable (`v1.0.0-vs`) con NPC con diálogo, misión corta y transición de mapa.
+
+---
+
+## [v0.6.0] — 2026-12-29
+### Added
 - Autoloads globales en `src/autoload/`: `EventBus` (`event_bus.gd`) para señales desacopladas y `GameState` (`game_state.gd`) para referencias de sesión (jugador, vehículo activo, pausa, flags de misión).
 - Archivo `.gdignore` en `data/character_vault_auto/` para evitar la importación automática de los 6,427 PNGs crudos en `.godot/`.
 - Indicador visual `[F] SINGLE` / `[F] BURST 10` en `AttackHUD`, suscrito a `EventBus.fire_mode_changed` y `EventBus.weapon_changed`.
 - Módulo `PlayerAnimator` (`src/entities/player/player_animator.gd`) para carga data-driven de animaciones direccionales de armas (`shoot`, `single`, `reload`, `draw`, `idle_weapon`), reduciendo ~203 líneas duplicadas en `character.gd`.
+- Módulo `PlayerCombat` (`src/entities/player/player_combat.gd`) para fogonazo, casquillos y cono de ráfaga, reduciendo ~55 líneas adicionales en `character.gd`.
+- `CombatLog` conectado a `EventBus.combat_message` (eliminado doble log al alternar modo de fuego).
 
 ### Fixed
 - Eliminadas 22 entradas de tiles fuera de textura en dos `TileSetAtlasSource` de `game_scene.tscn` (`grown.png` y `ADB1005.png`) que generaban errores al abrir la escena.

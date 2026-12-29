@@ -139,12 +139,19 @@ func to_weapon_data() -> WeaponData:
 # ─────────────────────────────────────────────────────────
 #  Fábrica — ítems de ejemplo predefinidos
 # ─────────────────────────────────────────────────────────
+static func _load_icon(stem: String) -> Texture2D:
+	var p := "res://data/ui/icons/" + stem + ".png"
+	if ResourceLoader.exists(p):
+		return load(p) as Texture2D
+	return null
+
 static func make_stimpak(qty: int = 1) -> ItemData:
 	var i := ItemData.new()
 	i.id = "stimpak"
 	i.display_name = "Stimpak"
 	i.description = "Paquete médico de emergencia. Recupera 30 HP."
 	i.item_type = Type.CONSUMABLE
+	i.icon = _load_icon("stimpak")
 	i.weight = 0.5
 	i.value = 175
 	i.max_stack = 20
@@ -158,6 +165,7 @@ static func make_ammo_10mm(qty: int = 1) -> ItemData:
 	i.display_name = "Bala 10mm"
 	i.description = "Munición estándar para pistolas de 10mm."
 	i.item_type = Type.AMMO
+	i.icon = _load_icon("ammo_10mm")
 	i.weight = 0.02
 	i.value = 2
 	i.max_stack = 200
@@ -171,6 +179,7 @@ static func make_combat_knife() -> ItemData:
 	i.display_name = "Cuchillo de Combate"
 	i.description = "Una hoja afilada de acero. Favorita de los Raiders."
 	i.item_type = Type.WEAPON
+	i.icon = _load_icon("knife")
 	i.weight = 1.0
 	i.value = 100
 	i.max_stack = 1
@@ -188,6 +197,7 @@ static func make_leather_armor() -> ItemData:
 	i.display_name = "Armadura de Cuero"
 	i.description = "Protección básica de cuero curtido. Mejor que nada."
 	i.item_type = Type.ARMOR
+	i.icon = _load_icon("leather_armor")
 	i.weight = 8.0
 	i.value = 250
 	i.max_stack = 1
@@ -202,6 +212,7 @@ static func make_caps(qty: int = 1) -> ItemData:
 	i.display_name = "Caps"
 	i.description = "La moneda del yermo. Tapas de botella radiactivas."
 	i.item_type = Type.MISC
+	i.icon = _load_icon("caps")
 	i.weight = 0.0
 	i.value = 1
 	i.max_stack = 9999
@@ -214,6 +225,7 @@ static func make_10mm_pistol(qty: int = 1) -> ItemData:
 	i.display_name = "Pistola 10mm"
 	i.description = "Pistola semiautoática estándar. Confiable y común en el yermo."
 	i.item_type = Type.WEAPON
+	i.icon = _load_icon("10mm_pistol")
 	i.weight = 2.5
 	i.value = 300
 	i.max_stack = 1
@@ -237,6 +249,7 @@ static func make_10mm_smg(qty: int = 1) -> ItemData:
 	i.display_name = "Subfusil 10mm (SMG)"
 	i.description = "Subfusil automático compacto de calibre 10mm. Capaz de ráfagas letales a media distancia."
 	i.item_type = Type.WEAPON
+	i.icon = _load_icon("10mm_smg")
 	i.weight = 5.0
 	i.value = 1000
 	i.max_stack = 1

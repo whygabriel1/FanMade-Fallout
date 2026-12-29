@@ -24,6 +24,12 @@ var _entries: Array = []
 func setup() -> void:
 	layer = 64
 	_build_ui()
+	if not EventBus.combat_message.is_connected(add_entry):
+		EventBus.combat_message.connect(add_entry)
+
+func _exit_tree() -> void:
+	if EventBus.combat_message.is_connected(add_entry):
+		EventBus.combat_message.disconnect(add_entry)
 
 # ─────────────────────────────────────────────────────────
 #   Construcción de la UI

@@ -33,6 +33,7 @@ var _is_holstering: bool = false # true durante animación de guardado (backward
 var _burst_mode_enabled: bool = true # true = Ráfaga, false = Tiro a Tiro (tecla F)
 var _casing_particles: CPUParticles2D = null
 var _muzzle_light: PointLight2D = null
+var _reload_sfx_played: bool = false
 var _ns_toggle_timer: float = 0.0
 var _ns_use_right: bool = true
 var _weapon_slot: int = 0 # 0=puños, 1=slot_item1, 2=slot_item2
@@ -60,7 +61,7 @@ var _exhausted: bool = false
 # ── Inventario (Fase 5) ─────────────────────────────────
 var inventory: Inventory = null
 var _inventory_layer: CanvasLayer = null
-var _inventory_panel: InventoryPanel = null
+var _inventory_panel: Control = null
 var _inventory_open: bool = false
 
 # ── Referencia al AttackHUD (para actualizar arma) ───────
@@ -336,6 +337,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _toggle_inventory() -> void:
 	if _inventory_open:
+		AudioManager.play_sfx("but_out", -4.0, 0.02)
 		if is_instance_valid(_inventory_layer):
 			_inventory_layer.queue_free()
 			_inventory_layer = null
@@ -343,9 +345,10 @@ func _toggle_inventory() -> void:
 		_inventory_open = false
 		return
 
+	AudioManager.play_sfx("but_in", -4.0, 0.02)
 	_inventory_open = true
 	_inventory_layer = CanvasLayer.new()
-	_inventory_layer.layer = 10
+	_inventory_layer.layer = 80 # Encima de AttackHUD/CombatLog (64)
 	get_tree().current_scene.add_child(_inventory_layer)
 
 	var overlay := ColorRect.new()
@@ -354,14 +357,9 @@ func _toggle_inventory() -> void:
 	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_inventory_layer.add_child(overlay)
 
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_inventory_layer.add_child(center)
-
-	_inventory_panel = InventoryPanel.new()
-	_inventory_panel.custom_minimum_size = Vector2(620, 510)
-	center.add_child(_inventory_panel)
-	_inventory_panel.setup(inventory, stats, "INVENTARIO")
+	_inventory_panel = InventoryWindowHD.new()
+	_inventory_layer.add_child(_inventory_panel)
+	_inventory_panel.setup(inventory, stats)
 	_inventory_panel.closed.connect(func():
 		_inventory_open = false
 		if is_instance_valid(_inventory_layer):
@@ -375,6 +373,7 @@ func _toggle_pause() -> void:
 		# ya lo cierra la PauseMenu internamente
 		return
 	_paused = true
+	AudioManager.play_sfx("menu_click", -3.0, 0.02)
 	get_tree().paused = true
 
 	_pause_layer = CanvasLayer.new()
@@ -962,88 +961,36 @@ func _toggle_fire_mode() -> void:
 	if not equipped_weapon or not equipped_weapon.is_ranged or equipped_weapon.burst_count <= 1:
 		return
 	_burst_mode_enabled = not _burst_mode_enabled
+	AudioManager.play_sfx("ui_click", -4.0, 0.03)
 	var msg := ("Modo: RÁFAGA (%d)" % equipped_weapon.burst_count) if _burst_mode_enabled else "Modo: TIRO A TIRO"
 	var col := Color(1.0, 0.78, 0.25) if _burst_mode_enabled else Color(0.65, 0.92, 1.0)
 	var sc := get_tree().current_scene
 	if sc:
 		FloatingLabel.spawn(sc, global_position + Vector2(0, -48), msg, col)
-	if _combat_log:
-		_combat_log.add_entry(msg, col)
 	EventBus.fire_mode_changed.emit(_burst_mode_enabled, equipped_weapon.burst_count)
 	EventBus.combat_message.emit(msg, col)
 
 
 func _ensure_gun_juice_nodes() -> void:
 	if _casing_particles == null:
-		_casing_particles = CPUParticles2D.new()
-		_casing_particles.name = "BrassCasings"
-		_casing_particles.emitting = false
-		_casing_particles.one_shot = true
-		_casing_particles.explosiveness = 0.85
-		_casing_particles.amount = 10
-		_casing_particles.lifetime = 0.55
-		_casing_particles.local_coords = false
-		_casing_particles.spread = 38.0
-		_casing_particles.initial_velocity_min = 48.0
-		_casing_particles.initial_velocity_max = 88.0
-		_casing_particles.gravity = Vector2(0, 260)
-		_casing_particles.scale_amount_min = 2.0
-		_casing_particles.scale_amount_max = 3.0
-		_casing_particles.color = Color(0.95, 0.78, 0.25, 1.0)
+		_casing_particles = PlayerCombat.create_casing_particles()
 		add_child(_casing_particles)
 	if _muzzle_light == null:
-		var img := Image.create(32, 32, false, Image.FORMAT_RGBA8)
-		for y in 32:
-			for x in 32:
-				var d := Vector2(x + 0.5, y + 0.5).distance_to(Vector2(16, 16)) / 15.5
-				var a := clampf(1.0 - d, 0.0, 1.0)
-				img.set_pixel(x, y, Color(1.0, 0.82, 0.35, a * a))
-		_muzzle_light = PointLight2D.new()
-		_muzzle_light.name = "MuzzleFlashLight"
-		_muzzle_light.texture = ImageTexture.create_from_image(img)
-		_muzzle_light.texture_scale = 2.6
-		_muzzle_light.color = Color(1.0, 0.78, 0.30)
-		_muzzle_light.energy = 1.6
-		_muzzle_light.enabled = false
+		_muzzle_light = PlayerCombat.create_muzzle_light()
 		add_child(_muzzle_light)
 
 
 func _trigger_muzzle_juice(dir: Vector2) -> void:
 	_ensure_gun_juice_nodes()
-	var n := dir.normalized()
-	if n == Vector2.ZERO:
-		n = Vector2.RIGHT
-	# Fogonazo cálido en la boca del cañón (0.05 s)
-	_muzzle_light.position = n * 24.0 + Vector2(0, -34)
-	_muzzle_light.enabled = true
-	var t := get_tree().create_timer(0.05)
-	t.timeout.connect(func():
-		if is_instance_valid(_muzzle_light):
-			_muzzle_light.enabled = false
-	)
-	# Casquillo de latón saltando hacia el costado
-	var eject := n.rotated(-PI * 0.55)
-	_casing_particles.position = n * 8.0 + Vector2(0, -36)
-	_casing_particles.direction = eject
-	_casing_particles.restart()
-	_casing_particles.emitting = true
+	PlayerCombat.trigger_muzzle_juice(self, _muzzle_light, _casing_particles, dir)
+	if equipped_weapon and equipped_weapon.burst_count > 1 and _burst_mode_enabled:
+		AudioManager.play_sfx("smg_shot", -3.0, 0.05)
+	else:
+		AudioManager.play_sfx("pistol_shot", -2.0, 0.05)
 
 
 func _get_enemies_in_burst_cone(weapon: WeaponData) -> Array:
-	var out: Array = []
-	var f_dir := facing_vector.normalized()
-	for en in get_tree().get_nodes_in_group("enemy"):
-		if not is_instance_valid(en):
-			continue
-		var en_stats := en.get("stats") as CharacterStats
-		if en_stats == null or en_stats.is_dead():
-			continue
-		var d := global_position.distance_to((en as Node2D).global_position)
-		if d > weapon.range_px * 1.15:
-			continue
-		if f_dir.dot(global_position.direction_to((en as Node2D).global_position)) >= 0.45:
-			out.append(en)
-	return out
+	return PlayerCombat.get_enemies_in_burst_cone(self, facing_vector, weapon.range_px)
 
 
 func _fire_burst_sequence(shots: int, target_node: Node, target_stats: CharacterStats, hit_world_pos: Vector2, weapon: WeaponData) -> void:
@@ -1104,15 +1051,31 @@ func _perform_reload() -> void:
 			FloatingLabel.spawn(scene, global_position + Vector2(0, -30), "Sin munición", Color(1.0, 0.2, 0.2))
 		return
 		
-	# Activar animación (en el frame finish recarga de verdad)
+	# Activar animación (el SFX suena sincronizado a mitad de la animación en _on_reload_frame_changed)
 	var dir_key := _dir_to_key(facing_vector)
 	var reload_anim := "reload_" + dir_key
 	if sprite.sprite_frames.has_animation(reload_anim) and sprite.sprite_frames.get_frame_count(reload_anim) > 0:
 		_is_reloading = true
+		_reload_sfx_played = false
+		if not sprite.frame_changed.is_connected(_on_reload_frame_changed):
+			sprite.frame_changed.connect(_on_reload_frame_changed)
 		sprite.play(reload_anim)
 	else:
 		# Si no hay animación configurada, recarga instantánea como fallback
+		AudioManager.play_sfx("weapon_reload", -2.0, 0.02)
 		_finish_reload()
+
+func _on_reload_frame_changed() -> void:
+	if not _is_reloading or _reload_sfx_played or sprite == null or sprite.sprite_frames == null:
+		return
+	var anim := sprite.animation
+	if not anim.begins_with("reload_"):
+		return
+	var total := sprite.sprite_frames.get_frame_count(anim)
+	var trigger_frame := maxi(1, int(total * 0.80)) # En SMG (16 frames) dispara en right_13/14 al encajar el cargador
+	if sprite.frame >= trigger_frame:
+		_reload_sfx_played = true
+		AudioManager.play_sfx("weapon_reload", -2.0, 0.02)
 		
 func _finish_reload() -> void:
 	if not equipped_weapon: return

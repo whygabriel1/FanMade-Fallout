@@ -39,11 +39,11 @@ static func clear_weapon_animations(sprite: AnimatedSprite2D) -> void:
 static func load_weapon_animations(frames: SpriteFrames, base_path: String, weapon_folder: String) -> void:
 	if frames == null or weapon_folder == "":
 		return
-	add_directional_action(frames, base_path, weapon_folder, "shoot", 8.0, true)
-	add_directional_action(frames, base_path, weapon_folder, "single", 9.0, false)
-	add_directional_action(frames, base_path, weapon_folder, "reload", 6.0, true)
-	add_directional_action(frames, base_path, weapon_folder, "draw", 5.0, true)
-	add_directional_idle(frames, base_path, weapon_folder, 6.0)
+	add_directional_action(frames, base_path, weapon_folder, "shoot", 10.0, true)
+	add_directional_action(frames, base_path, weapon_folder, "single", 10.0, false)
+	add_directional_action(frames, base_path, weapon_folder, "reload", 8.0, true)
+	add_directional_action(frames, base_path, weapon_folder, "draw", 8.0, true)
+	add_directional_idle(frames, base_path, weapon_folder, 8.0)
 
 static func add_directional_action(
 	frames: SpriteFrames,
@@ -105,4 +105,3 @@ static func add_directional_idle(
 				frames.set_animation_loop(anim_name, false)
 				frames.add_frame(anim_name, tex)
 				frames.set_animation_speed(anim_name, speed_fps)
-

@@ -393,6 +393,17 @@ func _build_item_row(item: ItemData, alternate: bool) -> Control:
 	hb.add_theme_constant_override("separation", 6)
 	row.add_child(hb)
 
+	# Ícono real de Fallout 2 (si existe)
+	if item.icon != null:
+		var icon_rect := TextureRect.new()
+		icon_rect.texture = item.icon
+		icon_rect.custom_minimum_size = Vector2(36, 28)
+		icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hb.add_child(icon_rect)
+
 	# Tipo tag
 	var type_tag := Label.new()
 	type_tag.text = _type_short(item.item_type)

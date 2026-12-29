@@ -46,4 +46,5 @@ Formato: **`vMAJOR.MINOR.PATCH`** (con sufijo opcional `-vs` para el Vertical Sl
 - `ROADMAP.md` — plan hacia el Vertical Slice.
 - `CHANGELOG.md` — registro de versiones.
 - `GUIA_TECNICA_PIPELINE_2026-12-28.md` — parámetros exactos de Blender, Highwayman, FRM y SMG.
+- **Referencia oficial del motor original:** https://github.com/alexbatalov/fallout2-ce (`fallout2-ce` — fórmulas de combate, críticos, `AP`, SFX y animaciones de Fallout 2).
 
