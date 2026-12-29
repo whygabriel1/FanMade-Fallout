@@ -1,0 +1,1642 @@
+{
+  "canvas_size": 128,
+  "anchor": [
+    64,
+    127
+  ],
+  "animations": {
+    "HMJMPSAA": {
+      "folder": "hmjmpsaa_unarmed_idle",
+      "label": "unarmed_idle",
+      "fps": 8,
+      "directions": {
+        "up_right": 12,
+        "right": 12,
+        "down_right": 12,
+        "down_left": 12,
+        "left": 12,
+        "up_left": 12
+      }
+    },
+    "HMJMPSAB": {
+      "folder": "hmjmpsab_unarmed_walk",
+      "label": "unarmed_walk",
+      "fps": 10,
+      "directions": {
+        "up_right": 8,
+        "right": 8,
+        "down_right": 8,
+        "down_left": 8,
+        "left": 8,
+        "up_left": 8
+      }
+    },
+    "HMJMPSAE": {
+      "folder": "hmjmpsae_unarmed_kick",
+      "label": "unarmed_kick",
+      "fps": 8,
+      "directions": {
+        "up_right": 8,
+        "right": 8,
+        "down_right": 8,
+        "down_left": 8,
+        "left": 8,
+        "up_left": 8
+      }
+    },
+    "HMJMPSAK": {
+      "folder": "hmjmpsak_pickup",
+      "label": "pickup",
+      "fps": 8,
+      "directions": {
+        "up_right": 9,
+        "right": 9,
+        "down_right": 9,
+        "down_left": 9,
+        "left": 9,
+        "up_left": 9
+      }
+    },
+    "HMJMPSAL": {
+      "folder": "hmjmpsal_use",
+      "label": "use",
+      "fps": 8,
+      "directions": {
+        "up_right": 11,
+        "right": 11,
+        "down_right": 11,
+        "down_left": 11,
+        "left": 11,
+        "up_left": 11
+      }
+    },
+    "HMJMPSAN": {
+      "folder": "hmjmpsan_dodge",
+      "label": "dodge",
+      "fps": 10,
+      "directions": {
+        "up_right": 8,
+        "right": 8,
+        "down_right": 8,
+        "down_left": 8,
+        "left": 8,
+        "up_left": 8
+      }
+    },
+    "HMJMPSAO": {
+      "folder": "hmjmpsao_hit_front",
+      "label": "hit_front",
+      "fps": 10,
+      "directions": {
+        "up_right": 6,
+        "right": 6,
+        "down_right": 6,
+        "down_left": 6,
+        "left": 6,
+        "up_left": 6
+      }
+    },
+    "HMJMPSAP": {
+      "folder": "hmjmpsap_hit_back",
+      "label": "hit_back",
+      "fps": 10,
+      "directions": {
+        "up_right": 6,
+        "right": 6,
+        "down_right": 6,
+        "down_left": 6,
+        "left": 6,
+        "up_left": 6
+      }
+    },
+    "HMJMPSAQ": {
+      "folder": "hmjmpsaq_unarmed_punch",
+      "label": "unarmed_punch",
+      "fps": 10,
+      "directions": {
+        "up_right": 11,
+        "right": 11,
+        "down_right": 11,
+        "down_left": 11,
+        "left": 11,
+        "up_left": 11
+      }
+    },
+    "HMJMPSAR": {
+      "folder": "hmjmpsar_throw",
+      "label": "throw",
+      "fps": 10,
+      "directions": {
+        "up_right": 17,
+        "right": 17,
+        "down_right": 17,
+        "down_left": 17,
+        "left": 17,
+        "up_left": 17
+      }
+    },
+    "HMJMPSAS": {
+      "folder": "hmjmpsas_unarmed_run",
+      "label": "unarmed_run",
+      "fps": 10,
+      "directions": {
+        "up_right": 12,
+        "right": 12,
+        "down_right": 12,
+        "down_left": 12,
+        "left": 12,
+        "up_left": 12
+      }
+    },
+    "HMJMPSAT": {
+      "folder": "hmjmpsat_unarmed_punch2",
+      "label": "unarmed_punch2",
+      "fps": 20,
+      "directions": {
+        "up_right": 10,
+        "right": 10,
+        "down_right": 10,
+        "down_left": 10,
+        "left": 10,
+        "up_left": 10
+      }
+    },
+    "HMJMPSBA": {
+      "folder": "hmjmpsba_death_front",
+      "label": "death_front",
+      "fps": 8,
+      "directions": {
+        "up_right": 10,
+        "right": 10,
+        "down_right": 10,
+        "down_left": 10,
+        "left": 10,
+        "up_left": 10
+      }
+    },
+    "HMJMPSBB": {
+      "folder": "hmjmpsbb_death_back",
+      "label": "death_back",
+      "fps": 8,
+      "directions": {
+        "up_right": 6,
+        "right": 6,
+        "down_right": 6,
+        "down_left": 6,
+        "left": 6,
+        "up_left": 6
+      }
+    },
+    "HMJMPSBD": {
+      "folder": "hmjmpsbd_death_burn",
+      "label": "death_burn",
+      "fps": 10,
+      "directions": {
+        "up_right": 22,
+        "right": 22,
+        "down_right": 22,
+        "down_left": 22,
+        "left": 22,
+        "up_left": 22
+      }
+    },
+    "HMJMPSBE": {
+      "folder": "hmjmpsbe_death_elec",
+      "label": "death_elec",
+      "fps": 8,
+      "directions": {
+        "up_right": 11,
+        "right": 11,
+        "down_right": 11,
+        "down_left": 11,
+        "left": 11,
+        "up_left": 11
+      }
+    },
+    "HMJMPSBF": {
+      "folder": "hmjmpsbf_death_explode",
+      "label": "death_explode",
+      "fps": 10,
+      "directions": {
+        "up_right": 22,
+        "right": 22,
+        "down_right": 22,
+        "down_left": 22,
+        "left": 22,
+        "up_left": 22
+      }
+    },
+    "HMJMPSBG": {
+      "folder": "hmjmpsbg_death_chunk",
+      "label": "death_chunk",
+      "fps": 10,
+      "directions": {
+        "up_right": 19,
+        "right": 19,
+        "down_right": 19,
+        "down_left": 19,
+        "left": 19,
+        "up_left": 19
+      }
+    },
+    "HMJMPSBH": {
+      "folder": "hmjmpsbh_death_melt",
+      "label": "death_melt",
+      "fps": 8,
+      "directions": {
+        "up_right": 14,
+        "right": 14,
+        "down_right": 14,
+        "down_left": 14,
+        "left": 14,
+        "up_left": 14
+      }
+    },
+    "HMJMPSBI": {
+      "folder": "hmjmpsbi_bi",
+      "label": "bi",
+      "fps": 10,
+      "directions": {
+        "up_right": 12,
+        "right": 12,
+        "down_right": 12,
+        "down_left": 12,
+        "left": 12,
+        "up_left": 12
+      }
+    },
+    "HMJMPSBJ": {
+      "folder": "hmjmpsbj_bj",
+      "label": "bj",
+      "fps": 10,
+      "directions": {
+        "up_right": 11,
+        "right": 11,
+        "down_right": 11,
+        "down_left": 11,
+        "left": 11,
+        "up_left": 11
+      }
+    },
+    "HMJMPSBK": {
+      "folder": "hmjmpsbk_bk",
+      "label": "bk",
+      "fps": 10,
+      "directions": {
+        "up_right": 26,
+        "right": 26,
+        "down_right": 26,
+        "down_left": 26,
+        "left": 26,
+        "up_left": 26
+      }
+    },
+    "HMJMPSBL": {
+      "folder": "hmjmpsbl_bl",
+      "label": "bl",
+      "fps": 12,
+      "directions": {
+        "up_right": 19,
+        "right": 19,
+        "down_right": 19,
+        "down_left": 19,
+        "left": 19,
+        "up_left": 19
+      }
+    },
+    "HMJMPSBM": {
+      "folder": "hmjmpsbm_bm",
+      "label": "bm",
+      "fps": 7,
+      "directions": {
+        "up_right": 11,
+        "right": 11,
+        "down_right": 11,
+        "down_left": 11,
+        "left": 11,
+        "up_left": 11
+      }
+    },
+    "HMJMPSBN": {
+      "folder": "hmjmpsbn_bn",
+      "label": "bn",
+      "fps": 10,
+      "directions": {
+        "up_right": 9,
+        "right": 9,
+        "down_right": 9,
+        "down_left": 9,
+        "left": 9,
+        "up_left": 9
+      }
+    },
+    "HMJMPSBO": {
+      "folder": "hmjmpsbo_bo",
+      "label": "bo",
+      "fps": 8,
+      "directions": {
+        "up_right": 4,
+        "right": 4,
+        "down_right": 4,
+        "down_left": 4,
+        "left": 4,
+        "up_left": 4
+      }
+    },
+    "HMJMPSBP": {
+      "folder": "hmjmpsbp_bp",
+      "label": "bp",
+      "fps": 10,
+      "directions": {
+        "up_right": 4,
+        "right": 4,
+        "down_right": 4,
+        "down_left": 4,
+        "left": 4,
+        "up_left": 4
+      }
+    },
+    "HMJMPSCH": {
+      "folder": "hmjmpsch_ch",
+      "label": "ch",
+      "fps": 8,
+      "directions": {
+        "up_right": 11,
+        "right": 11,
+        "down_right": 11,
+        "down_left": 11,
+        "left": 11,
+        "up_left": 11
+      }
+    },
+    "HMJMPSCJ": {
+      "folder": "hmjmpscj_cj",
+      "label": "cj",
+      "fps": 8,
+      "directions": {
+        "up_right": 17,
+        "right": 17,
+        "down_right": 17,
+        "down_left": 17,
+        "left": 17,
+        "up_left": 17
+      }
+    },
+    "HMJMPSDA": {
+      "folder": "hmjmpsda_knife_idle",
+      "label": "knife_idle",
+      "fps": 10,
+      "directions": {
+        "up_right": 12,
+        "right": 12,
+        "down_right": 12,
+        "down_left": 12,
+        "left": 12,
+        "up_left": 12
+      }
+    },
+    "HMJMPSDB": {
+      "folder": "hmjmpsdb_knife_walk",
+      "label": "knife_walk",
+      "fps": 10,
+      "directions": {
+        "up_right": 8,
+        "right": 8,
+        "down_right": 8,
+        "down_left": 8,
+        "left": 8,
+        "up_left": 8
+      }
+    },
+    "HMJMPSDC": {
+      "folder": "hmjmpsdc_knife_draw",
+      "label": "knife_draw",
+      "fps": 8,
+      "directions": {
+        "up_right": 5,
+        "right": 5,
+        "down_right": 5,
+        "down_left": 5,
+        "left": 5,
+        "up_left": 5
+      }
+    },
+    "HMJMPSDD": {
+      "folder": "hmjmpsdd_knife_holster",
+      "label": "knife_holster",
+      "fps": 8,
+      "directions": {
+        "up_right": 5,
+        "right": 5,
+        "down_right": 5,
+        "down_left": 5,
+        "left": 5,
+        "up_left": 5
+      }
+    },
+    "HMJMPSDE": {
+      "folder": "hmjmpsde_knife_swing",
+      "label": "knife_swing",
+      "fps": 10,
+      "directions": {
+        "up_right": 9,
+        "right": 9,
+        "down_right": 9,
+        "down_left": 9,
+        "left": 9,
+        "up_left": 9
+      }
+    },
+    "HMJMPSDF": {
+      "folder": "hmjmpsdf_knife_thrust",
+      "label": "knife_thrust",
+      "fps": 10,
+      "directions": {
+        "up_right": 10,
+        "right": 10,
+        "down_right": 10,
+        "down_left": 10,
+        "left": 10,
+        "up_left": 10
+      }
+    },
+    "HMJMPSDG": {
+      "folder": "hmjmpsdg_knife_throw",
+      "label": "knife_throw",
+      "fps": 10,
+      "directions": {
+        "up_right": 12,
+        "right": 12,
+        "down_right": 12,
+        "down_left": 12,
+        "left": 12,
+        "up_left": 12
+      }
+    },
+    "HMJMPSDM": {
+      "folder": "hmjmpsdm_dm",
+      "label": "dm",
+      "fps": 10,
+      "directions": {
+        "up_right": 12,
+        "right": 12,
+        "down_right": 12,
+        "down_left": 12,
+        "left": 12,
+        "up_left": 12
+      }
+    },
+    "HMJMPSEA": {
+      "folder": "hmjmpsea_ea",
+      "label": "ea",
+      "fps": 8,
+      "directions": {
+        "up_right": 12,
+        "right": 12,
+        "down_right": 12,
+        "down_left": 12,
+        "left": 12,
+        "up_left": 12
+      }
+    },
+    "HMJMPSEB": {
+      "folder": "hmjmpseb_eb",
+      "label": "eb",
+      "fps": 10,
+      "directions": {
+        "up_right": 8,
+        "right": 8,
+        "down_right": 8,
+        "down_left": 8,
+        "left": 8,
+        "up_left": 8
+      }
+    },
+    "HMJMPSEC": {
+      "folder": "hmjmpsec_ec",
+      "label": "ec",
+      "fps": 8,
+      "directions": {
+        "up_right": 9,
+        "right": 9,
+        "down_right": 9,
+        "down_left": 9,
+        "left": 9,
+        "up_left": 9
+      }
+    },
+    "HMJMPSED": {
+      "folder": "hmjmpsed_ed",
+      "label": "ed",
+      "fps": 8,
+      "directions": {
+        "up_right": 8,
+        "right": 8,
+        "down_right": 8,
+        "down_left": 8,
+        "left": 8,
+        "up_left": 8
+      }
+    },
+    "HMJMPSEE": {
+      "folder": "hmjmpsee_ee",
+      "label": "ee",
+      "fps": 10,
+      "directions": {
+        "up_right": 8,
+        "right": 8,
+        "down_right": 8,
+        "down_left": 8,
+        "left": 8,
+        "up_left": 8
+      }
+    },
+    "HMJMPSEF": {
+      "folder": "hmjmpsef_ef",
+      "label": "ef",
+      "fps": 10,
+      "directions": {
+        "up_right": 10,
+        "right": 10,
+        "down_right": 10,
+        "down_left": 10,
+        "left": 10,
+        "up_left": 10
+      }
+    },
+    "HMJMPSEG": {
+      "folder": "hmjmpseg_eg",
+      "label": "eg",
+      "fps": 10,
+      "directions": {
+        "up_right": 12,
+        "right": 12,
+        "down_right": 12,
+        "down_left": 12,
+        "left": 12,
+        "up_left": 12
+      }
+    },
+    "HMJMPSFA": {
+      "folder": "hmjmpsfa_fa",
+      "label": "fa",
+      "fps": 8,
+      "directions": {
+        "up_right": 18,
+        "right": 18,
+        "down_right": 18,
+        "down_left": 18,
+        "left": 18,
+        "up_left": 18
+      }
+    },
+    "HMJMPSFB": {
+      "folder": "hmjmpsfb_fb",
+      "label": "fb",
+      "fps": 10,
+      "directions": {
+        "up_right": 8,
+        "right": 8,
+        "down_right": 8,
+        "down_left": 8,
+        "left": 8,
+        "up_left": 8
+      }
+    },
+    "HMJMPSFC": {
+      "folder": "hmjmpsfc_fc",
+      "label": "fc",
+      "fps": 8,
+      "directions": {
+        "up_right": 11,
+        "right": 11,
+        "down_right": 11,
+        "down_left": 11,
+        "left": 11,
+        "up_left": 11
+      }
+    },
+    "HMJMPSFD": {
+      "folder": "hmjmpsfd_fd",
+      "label": "fd",
+      "fps": 8,
+      "directions": {
+        "up_right": 12,
+        "right": 12,
+        "down_right": 12,
+        "down_left": 12,
+        "left": 12,
+        "up_left": 12
+      }
+    },
+    "HMJMPSFE": {
+      "folder": "hmjmpsfe_fe",
+      "label": "fe",
+      "fps": 10,
+      "directions": {
+        "up_right": 8,
+        "right": 8,
+        "down_right": 8,
+        "down_left": 8,
+        "left": 8,
+        "up_left": 8
+      }
+    },
+    "HMJMPSFF": {
+      "folder": "hmjmpsff_ff",
+      "label": "ff",
+      "fps": 10,
+      "directions": {
+        "up_right": 9,
+        "right": 9,
+        "down_right": 9,
+        "down_left": 9,
+        "left": 9,
+        "up_left": 9
+      }
+    },
+    "HMJMPSFG": {
+      "folder": "hmjmpsfg_fg",
+      "label": "fg",
+      "fps": 10,
+      "directions": {
+        "up_right": 15,
+        "right": 15,
+        "down_right": 15,
+        "down_left": 15,
+        "left": 15,
+        "up_left": 15
+      }
+    },
+    "HMJMPSGA": {
+      "folder": "hmjmpsga_ga",
+      "label": "ga",
+      "fps": 8,
+      "directions": {
+        "up_right": 12,
+        "right": 12,
+        "down_right": 12,
+        "down_left": 12,
+        "left": 12,
+        "up_left": 12
+      }
+    },
+    "HMJMPSGB": {
+      "folder": "hmjmpsgb_gb",
+      "label": "gb",
+      "fps": 10,
+      "directions": {
+        "up_right": 8,
+        "right": 8,
+        "down_right": 8,
+        "down_left": 8,
+        "left": 8,
+        "up_left": 8
+      }
+    },
+    "HMJMPSGC": {
+      "folder": "hmjmpsgc_gc",
+      "label": "gc",
+      "fps": 8,
+      "directions": {
+        "up_right": 10,
+        "right": 10,
+        "down_right": 10,
+        "down_left": 10,
+        "left": 10,
+        "up_left": 10
+      }
+    },
+    "HMJMPSGD": {
+      "folder": "hmjmpsgd_gd",
+      "label": "gd",
+      "fps": 8,
+      "directions": {
+        "up_right": 9,
+        "right": 9,
+        "down_right": 9,
+        "down_left": 9,
+        "left": 9,
+        "up_left": 9
+      }
+    },
+    "HMJMPSGE": {
+      "folder": "hmjmpsge_ge",
+      "label": "ge",
+      "fps": 10,
+      "directions": {
+        "up_right": 11,
+        "right": 11,
+        "down_right": 11,
+        "down_left": 11,
+        "left": 11,
+        "up_left": 11
+      }
+    },
+    "HMJMPSGF": {
+      "folder": "hmjmpsgf_gf",
+      "label": "gf",
+      "fps": 10,
+      "directions": {
+        "up_right": 9,
+        "right": 9,
+        "down_right": 9,
+        "down_left": 9,
+        "left": 9,
+        "up_left": 9
+      }
+    },
+    "HMJMPSGG": {
+      "folder": "hmjmpsgg_gg",
+      "label": "gg",
+      "fps": 12,
+      "directions": {
+        "up_right": 17,
+        "right": 17,
+        "down_right": 17,
+        "down_left": 17,
+        "left": 17,
+        "up_left": 17
+      }
+    },
+    "HMJMPSGM": {
+      "folder": "hmjmpsgm_gm",
+      "label": "gm",
+      "fps": 10,
+      "directions": {
+        "up_right": 15,
+        "right": 15,
+        "down_right": 15,
+        "down_left": 15,
+        "left": 15,
+        "up_left": 15
+      }
+    },
+    "HMJMPSHA": {
+      "folder": "hmjmpsha_pistol_idle",
+      "label": "pistol_idle",
+      "fps": 8,
+      "directions": {
+        "up_right": 9,
+        "right": 9,
+        "down_right": 9,
+        "down_left": 9,
+        "left": 9,
+        "up_left": 9
+      }
+    },
+    "HMJMPSHB": {
+      "folder": "hmjmpshb_pistol_walk",
+      "label": "pistol_walk",
+      "fps": 10,
+      "directions": {
+        "up_right": 8,
+        "right": 8,
+        "down_right": 8,
+        "down_left": 8,
+        "left": 8,
+        "up_left": 8
+      }
+    },
+    "HMJMPSHC": {
+      "folder": "hmjmpshc_pistol_draw",
+      "label": "pistol_draw",
+      "fps": 8,
+      "directions": {
+        "up_right": 6,
+        "right": 6,
+        "down_right": 6,
+        "down_left": 6,
+        "left": 6,
+        "up_left": 6
+      }
+    },
+    "HMJMPSHD": {
+      "folder": "hmjmpshd_pistol_holster",
+      "label": "pistol_holster",
+      "fps": 8,
+      "directions": {
+        "up_right": 10,
+        "right": 10,
+        "down_right": 10,
+        "down_left": 10,
+        "left": 10,
+        "up_left": 10
+      }
+    },
+    "HMJMPSHE": {
+      "folder": "hmjmpshe_pistol_dodge",
+      "label": "pistol_dodge",
+      "fps": 10,
+      "directions": {
+        "up_right": 9,
+        "right": 9,
+        "down_right": 9,
+        "down_left": 9,
+        "left": 9,
+        "up_left": 9
+      }
+    },
+    "HMJMPSHH": {
+      "folder": "hmjmpshh_pistol_aim",
+      "label": "pistol_aim",
+      "fps": 10,
+      "directions": {
+        "up_right": 4,
+        "right": 4,
+        "down_right": 4,
+        "down_left": 4,
+        "left": 4,
+        "up_left": 4
+      }
+    },
+    "HMJMPSHI": {
+      "folder": "hmjmpshi_pistol_shoot",
+      "label": "pistol_shoot",
+      "fps": 10,
+      "directions": {
+        "up_right": 3,
+        "right": 3,
+        "down_right": 3,
+        "down_left": 3,
+        "left": 3,
+        "up_left": 3
+      }
+    },
+    "HMJMPSHJ": {
+      "folder": "hmjmpshj_pistol_reload",
+      "label": "pistol_reload",
+      "fps": 10,
+      "directions": {
+        "up_right": 5,
+        "right": 5,
+        "down_right": 5,
+        "down_left": 5,
+        "left": 5,
+        "up_left": 5
+      }
+    },
+    "HMJMPSIA": {
+      "folder": "hmjmpsia_smg_idle",
+      "label": "smg_idle",
+      "fps": 8,
+      "directions": {
+        "up_right": 16,
+        "right": 16,
+        "down_right": 16,
+        "down_left": 16,
+        "left": 16,
+        "up_left": 16
+      }
+    },
+    "HMJMPSIB": {
+      "folder": "hmjmpsib_smg_walk",
+      "label": "smg_walk",
+      "fps": 10,
+      "directions": {
+        "up_right": 8,
+        "right": 8,
+        "down_right": 8,
+        "down_left": 8,
+        "left": 8,
+        "up_left": 8
+      }
+    },
+    "HMJMPSIC": {
+      "folder": "hmjmpsic_smg_draw",
+      "label": "smg_draw",
+      "fps": 8,
+      "directions": {
+        "up_right": 6,
+        "right": 6,
+        "down_right": 6,
+        "down_left": 6,
+        "left": 6,
+        "up_left": 6
+      }
+    },
+    "HMJMPSID": {
+      "folder": "hmjmpsid_smg_holster",
+      "label": "smg_holster",
+      "fps": 8,
+      "directions": {
+        "up_right": 10,
+        "right": 10,
+        "down_right": 10,
+        "down_left": 10,
+        "left": 10,
+        "up_left": 10
+      }
+    },
+    "HMJMPSIE": {
+      "folder": "hmjmpsie_ie",
+      "label": "ie",
+      "fps": 10,
+      "directions": {
+        "up_right": 9,
+        "right": 9,
+        "down_right": 9,
+        "down_left": 9,
+        "left": 9,
+        "up_left": 9
+      }
+    },
+    "HMJMPSIH": {
+      "folder": "hmjmpsih_smg_aim",
+      "label": "smg_aim",
+      "fps": 10,
+      "directions": {
+        "up_right": 4,
+        "right": 4,
+        "down_right": 4,
+        "down_left": 4,
+        "left": 4,
+        "up_left": 4
+      }
+    },
+    "HMJMPSII": {
+      "folder": "hmjmpsii_smg_shoot",
+      "label": "smg_shoot",
+      "fps": 10,
+      "directions": {
+        "up_right": 4,
+        "right": 4,
+        "down_right": 4,
+        "down_left": 4,
+        "left": 4,
+        "up_left": 4
+      }
+    },
+    "HMJMPSIJ": {
+      "folder": "hmjmpsij_smg_burst",
+      "label": "smg_burst",
+      "fps": 10,
+      "directions": {
+        "up_right": 5,
+        "right": 5,
+        "down_right": 5,
+        "down_left": 5,
+        "left": 5,
+        "up_left": 5
+      }
+    },
+    "HMJMPSIK": {
+      "folder": "hmjmpsik_smg_reload",
+      "label": "smg_reload",
+      "fps": 10,
+      "directions": {
+        "up_right": 9,
+        "right": 9,
+        "down_right": 9,
+        "down_left": 9,
+        "left": 9,
+        "up_left": 9
+      }
+    },
+    "HMJMPSJA": {
+      "folder": "hmjmpsja_rifle_idle",
+      "label": "rifle_idle",
+      "fps": 8,
+      "directions": {
+        "up_right": 15,
+        "right": 15,
+        "down_right": 15,
+        "down_left": 15,
+        "left": 15,
+        "up_left": 15
+      }
+    },
+    "HMJMPSJB": {
+      "folder": "hmjmpsjb_rifle_walk",
+      "label": "rifle_walk",
+      "fps": 10,
+      "directions": {
+        "up_right": 8,
+        "right": 8,
+        "down_right": 8,
+        "down_left": 8,
+        "left": 8,
+        "up_left": 8
+      }
+    },
+    "HMJMPSJC": {
+      "folder": "hmjmpsjc_jc",
+      "label": "jc",
+      "fps": 8,
+      "directions": {
+        "up_right": 9,
+        "right": 9,
+        "down_right": 9,
+        "down_left": 9,
+        "left": 9,
+        "up_left": 9
+      }
+    },
+    "HMJMPSJD": {
+      "folder": "hmjmpsjd_jd",
+      "label": "jd",
+      "fps": 8,
+      "directions": {
+        "up_right": 9,
+        "right": 9,
+        "down_right": 9,
+        "down_left": 9,
+        "left": 9,
+        "up_left": 9
+      }
+    },
+    "HMJMPSJE": {
+      "folder": "hmjmpsje_je",
+      "label": "je",
+      "fps": 10,
+      "directions": {
+        "up_right": 8,
+        "right": 8,
+        "down_right": 8,
+        "down_left": 8,
+        "left": 8,
+        "up_left": 8
+      }
+    },
+    "HMJMPSJH": {
+      "folder": "hmjmpsjh_rifle_aim",
+      "label": "rifle_aim",
+      "fps": 10,
+      "directions": {
+        "up_right": 5,
+        "right": 5,
+        "down_right": 5,
+        "down_left": 5,
+        "left": 5,
+        "up_left": 5
+      }
+    },
+    "HMJMPSJI": {
+      "folder": "hmjmpsji_rifle_shoot",
+      "label": "rifle_shoot",
+      "fps": 10,
+      "directions": {
+        "up_right": 6,
+        "right": 6,
+        "down_right": 6,
+        "down_left": 6,
+        "left": 6,
+        "up_left": 6
+      }
+    },
+    "HMJMPSJJ": {
+      "folder": "hmjmpsjj_rifle_burst",
+      "label": "rifle_burst",
+      "fps": 10,
+      "directions": {
+        "up_right": 4,
+        "right": 4,
+        "down_right": 4,
+        "down_left": 4,
+        "left": 4,
+        "up_left": 4
+      }
+    },
+    "HMJMPSJK": {
+      "folder": "hmjmpsjk_rifle_reload",
+      "label": "rifle_reload",
+      "fps": 10,
+      "directions": {
+        "up_right": 8,
+        "right": 8,
+        "down_right": 8,
+        "down_left": 8,
+        "left": 8,
+        "up_left": 8
+      }
+    },
+    "HMJMPSKA": {
+      "folder": "hmjmpska_biggun_idle",
+      "label": "biggun_idle",
+      "fps": 8,
+      "directions": {
+        "up_right": 11,
+        "right": 11,
+        "down_right": 11,
+        "down_left": 11,
+        "left": 11,
+        "up_left": 11
+      }
+    },
+    "HMJMPSKB": {
+      "folder": "hmjmpskb_biggun_walk",
+      "label": "biggun_walk",
+      "fps": 8,
+      "directions": {
+        "up_right": 8,
+        "right": 8,
+        "down_right": 8,
+        "down_left": 8,
+        "left": 8,
+        "up_left": 8
+      }
+    },
+    "HMJMPSKC": {
+      "folder": "hmjmpskc_kc",
+      "label": "kc",
+      "fps": 8,
+      "directions": {
+        "up_right": 12,
+        "right": 12,
+        "down_right": 12,
+        "down_left": 12,
+        "left": 12,
+        "up_left": 12
+      }
+    },
+    "HMJMPSKD": {
+      "folder": "hmjmpskd_kd",
+      "label": "kd",
+      "fps": 8,
+      "directions": {
+        "up_right": 12,
+        "right": 12,
+        "down_right": 12,
+        "down_left": 12,
+        "left": 12,
+        "up_left": 12
+      }
+    },
+    "HMJMPSKE": {
+      "folder": "hmjmpske_ke",
+      "label": "ke",
+      "fps": 10,
+      "directions": {
+        "up_right": 9,
+        "right": 9,
+        "down_right": 9,
+        "down_left": 9,
+        "left": 9,
+        "up_left": 9
+      }
+    },
+    "HMJMPSKH": {
+      "folder": "hmjmpskh_biggun_aim",
+      "label": "biggun_aim",
+      "fps": 10,
+      "directions": {
+        "up_right": 5,
+        "right": 5,
+        "down_right": 5,
+        "down_left": 5,
+        "left": 5,
+        "up_left": 5
+      }
+    },
+    "HMJMPSKI": {
+      "folder": "hmjmpski_biggun_shoot",
+      "label": "biggun_shoot",
+      "fps": 10,
+      "directions": {
+        "up_right": 6,
+        "right": 6,
+        "down_right": 6,
+        "down_left": 6,
+        "left": 6,
+        "up_left": 6
+      }
+    },
+    "HMJMPSKJ": {
+      "folder": "hmjmpskj_kj",
+      "label": "kj",
+      "fps": 10,
+      "directions": {
+        "up_right": 4,
+        "right": 4,
+        "down_right": 4,
+        "down_left": 4,
+        "left": 4,
+        "up_left": 4
+      }
+    },
+    "HMJMPSKK": {
+      "folder": "hmjmpskk_kk",
+      "label": "kk",
+      "fps": 10,
+      "directions": {
+        "up_right": 7,
+        "right": 7,
+        "down_right": 7,
+        "down_left": 7,
+        "left": 7,
+        "up_left": 7
+      }
+    },
+    "HMJMPSKL": {
+      "folder": "hmjmpskl_kl",
+      "label": "kl",
+      "fps": 10,
+      "directions": {
+        "up_right": 4,
+        "right": 4,
+        "down_right": 4,
+        "down_left": 4,
+        "left": 4,
+        "up_left": 4
+      }
+    },
+    "HMJMPSLA": {
+      "folder": "hmjmpsla_la",
+      "label": "la",
+      "fps": 8,
+      "directions": {
+        "up_right": 9,
+        "right": 9,
+        "down_right": 9,
+        "down_left": 9,
+        "left": 9,
+        "up_left": 9
+      }
+    },
+    "HMJMPSLB": {
+      "folder": "hmjmpslb_lb",
+      "label": "lb",
+      "fps": 10,
+      "directions": {
+        "up_right": 8,
+        "right": 8,
+        "down_right": 8,
+        "down_left": 8,
+        "left": 8,
+        "up_left": 8
+      }
+    },
+    "HMJMPSLC": {
+      "folder": "hmjmpslc_lc",
+      "label": "lc",
+      "fps": 8,
+      "directions": {
+        "up_right": 7,
+        "right": 7,
+        "down_right": 7,
+        "down_left": 7,
+        "left": 7,
+        "up_left": 7
+      }
+    },
+    "HMJMPSLD": {
+      "folder": "hmjmpsld_ld",
+      "label": "ld",
+      "fps": 8,
+      "directions": {
+        "up_right": 7,
+        "right": 7,
+        "down_right": 7,
+        "down_left": 7,
+        "left": 7,
+        "up_left": 7
+      }
+    },
+    "HMJMPSLE": {
+      "folder": "hmjmpsle_le",
+      "label": "le",
+      "fps": 10,
+      "directions": {
+        "up_right": 7,
+        "right": 7,
+        "down_right": 7,
+        "down_left": 7,
+        "left": 7,
+        "up_left": 7
+      }
+    },
+    "HMJMPSLH": {
+      "folder": "hmjmpslh_lh",
+      "label": "lh",
+      "fps": 10,
+      "directions": {
+        "up_right": 4,
+        "right": 4,
+        "down_right": 4,
+        "down_left": 4,
+        "left": 4,
+        "up_left": 4
+      }
+    },
+    "HMJMPSLI": {
+      "folder": "hmjmpsli_li",
+      "label": "li",
+      "fps": 10,
+      "directions": {
+        "up_right": 4,
+        "right": 4,
+        "down_right": 4,
+        "down_left": 4,
+        "left": 4,
+        "up_left": 4
+      }
+    },
+    "HMJMPSLK": {
+      "folder": "hmjmpslk_lk",
+      "label": "lk",
+      "fps": 10,
+      "directions": {
+        "up_right": 12,
+        "right": 12,
+        "down_right": 12,
+        "down_left": 12,
+        "left": 12,
+        "up_left": 12
+      }
+    },
+    "HMJMPSMA": {
+      "folder": "hmjmpsma_ma",
+      "label": "ma",
+      "fps": 8,
+      "directions": {
+        "up_right": 10,
+        "right": 10,
+        "down_right": 10,
+        "down_left": 10,
+        "left": 10,
+        "up_left": 10
+      }
+    },
+    "HMJMPSMB": {
+      "folder": "hmjmpsmb_mb",
+      "label": "mb",
+      "fps": 10,
+      "directions": {
+        "up_right": 8,
+        "right": 8,
+        "down_right": 8,
+        "down_left": 8,
+        "left": 8,
+        "up_left": 8
+      }
+    },
+    "HMJMPSMC": {
+      "folder": "hmjmpsmc_mc",
+      "label": "mc",
+      "fps": 8,
+      "directions": {
+        "up_right": 11,
+        "right": 11,
+        "down_right": 11,
+        "down_left": 11,
+        "left": 11,
+        "up_left": 11
+      }
+    },
+    "HMJMPSMD": {
+      "folder": "hmjmpsmd_md",
+      "label": "md",
+      "fps": 8,
+      "directions": {
+        "up_right": 11,
+        "right": 11,
+        "down_right": 11,
+        "down_left": 11,
+        "left": 11,
+        "up_left": 11
+      }
+    },
+    "HMJMPSME": {
+      "folder": "hmjmpsme_me",
+      "label": "me",
+      "fps": 10,
+      "directions": {
+        "up_right": 8,
+        "right": 8,
+        "down_right": 8,
+        "down_left": 8,
+        "left": 8,
+        "up_left": 8
+      }
+    },
+    "HMJMPSMH": {
+      "folder": "hmjmpsmh_mh",
+      "label": "mh",
+      "fps": 10,
+      "directions": {
+        "up_right": 5,
+        "right": 5,
+        "down_right": 5,
+        "down_left": 5,
+        "left": 5,
+        "up_left": 5
+      }
+    },
+    "HMJMPSMI": {
+      "folder": "hmjmpsmi_mi",
+      "label": "mi",
+      "fps": 10,
+      "directions": {
+        "up_right": 6,
+        "right": 6,
+        "down_right": 6,
+        "down_left": 6,
+        "left": 6,
+        "up_left": 6
+      }
+    },
+    "HMJMPSMJ": {
+      "folder": "hmjmpsmj_mj",
+      "label": "mj",
+      "fps": 10,
+      "directions": {
+        "up_right": 7,
+        "right": 7,
+        "down_right": 7,
+        "down_left": 7,
+        "left": 7,
+        "up_left": 7
+      }
+    },
+    "HMJMPSNA": {
+      "folder": "hmjmpsna_na",
+      "label": "na",
+      "fps": 8,
+      "directions": {
+        "up_right": 1
+      }
+    },
+    "HMJMPSRA": {
+      "folder": "hmjmpsra_ra",
+      "label": "ra",
+      "fps": 10,
+      "directions": {
+        "up_right": 1,
+        "right": 1,
+        "down_right": 1,
+        "down_left": 1,
+        "left": 1,
+        "up_left": 1
+      }
+    },
+    "HMJMPSRB": {
+      "folder": "hmjmpsrb_rb",
+      "label": "rb",
+      "fps": 10,
+      "directions": {
+        "up_right": 1,
+        "right": 1,
+        "down_right": 1,
+        "down_left": 1,
+        "left": 1,
+        "up_left": 1
+      }
+    },
+    "HMJMPSRD": {
+      "folder": "hmjmpsrd_rd",
+      "label": "rd",
+      "fps": 10,
+      "directions": {
+        "up_right": 1,
+        "right": 1,
+        "down_right": 1,
+        "down_left": 1,
+        "left": 1,
+        "up_left": 1
+      }
+    },
+    "HMJMPSRE": {
+      "folder": "hmjmpsre_re",
+      "label": "re",
+      "fps": 10,
+      "directions": {
+        "up_right": 1,
+        "right": 1,
+        "down_right": 1,
+        "down_left": 1,
+        "left": 1,
+        "up_left": 1
+      }
+    },
+    "HMJMPSRF": {
+      "folder": "hmjmpsrf_rf",
+      "label": "rf",
+      "fps": 10,
+      "directions": {
+        "up_right": 1,
+        "right": 1,
+        "down_right": 1,
+        "down_left": 1,
+        "left": 1,
+        "up_left": 1
+      }
+    },
+    "HMJMPSRG": {
+      "folder": "hmjmpsrg_rg",
+      "label": "rg",
+      "fps": 10,
+      "directions": {
+        "up_right": 1,
+        "right": 1,
+        "down_right": 1,
+        "down_left": 1,
+        "left": 1,
+        "up_left": 1
+      }
+    },
+    "HMJMPSRH": {
+      "folder": "hmjmpsrh_rh",
+      "label": "rh",
+      "fps": 10,
+      "directions": {
+        "up_right": 1,
+        "right": 1,
+        "down_right": 1,
+        "down_left": 1,
+        "left": 1,
+        "up_left": 1
+      }
+    },
+    "HMJMPSRI": {
+      "folder": "hmjmpsri_ri",
+      "label": "ri",
+      "fps": 10,
+      "directions": {
+        "up_right": 1,
+        "right": 1,
+        "down_right": 1,
+        "down_left": 1,
+        "left": 1,
+        "up_left": 1
+      }
+    },
+    "HMJMPSRJ": {
+      "folder": "hmjmpsrj_rj",
+      "label": "rj",
+      "fps": 10,
+      "directions": {
+        "up_right": 1,
+        "right": 1,
+        "down_right": 1,
+        "down_left": 1,
+        "left": 1,
+        "up_left": 1
+      }
+    },
+    "HMJMPSRK": {
+      "folder": "hmjmpsrk_rk",
+      "label": "rk",
+      "fps": 10,
+      "directions": {
+        "up_right": 1,
+        "right": 1,
+        "down_right": 1,
+        "down_left": 1,
+        "left": 1,
+        "up_left": 1
+      }
+    },
+    "HMJMPSRL": {
+      "folder": "hmjmpsrl_rl",
+      "label": "rl",
+      "fps": 10,
+      "directions": {
+        "up_right": 1,
+        "right": 1,
+        "down_right": 1,
+        "down_left": 1,
+        "left": 1,
+        "up_left": 1
+      }
+    },
+    "HMJMPSRM": {
+      "folder": "hmjmpsrm_rm",
+      "label": "rm",
+      "fps": 10,
+      "directions": {
+        "up_right": 1,
+        "right": 1,
+        "down_right": 1,
+        "down_left": 1,
+        "left": 1,
+        "up_left": 1
+      }
+    },
+    "HMJMPSRO": {
+      "folder": "hmjmpsro_ro",
+      "label": "ro",
+      "fps": 8,
+      "directions": {
+        "up_right": 1,
+        "right": 1,
+        "down_right": 1,
+        "down_left": 1,
+        "left": 1,
+        "up_left": 1
+      }
+    },
+    "HMJMPSRP": {
+      "folder": "hmjmpsrp_rp",
+      "label": "rp",
+      "fps": 10,
+      "directions": {
+        "up_right": 1,
+        "right": 1,
+        "down_right": 1,
+        "down_left": 1,
+        "left": 1,
+        "up_left": 1
+      }
+    }
+  }
+}

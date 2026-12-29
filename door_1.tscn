@@ -1,0 +1,59 @@
+[gd_scene format=3 uid="uid://mwdi7ihgqgm"]
+
+[ext_resource type="Script" uid="uid://dq74uagxbxq7k" path="res://data/door_interact.gd" id="1_gptku"]
+[ext_resource type="Texture2D" uid="uid://crvq56pdy3urv" path="res://data/door10-0.png" id="1_hdp3t"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_71pa8"]
+atlas = ExtResource("1_hdp3t")
+region = Rect2(0, 0, 212, 158)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_05x41"]
+atlas = ExtResource("1_hdp3t")
+region = Rect2(212, 0, 212, 158)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gqbix"]
+atlas = ExtResource("1_hdp3t")
+region = Rect2(424, 0, 212, 158)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oysan"]
+atlas = ExtResource("1_hdp3t")
+region = Rect2(636, 0, 212, 158)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sb2pt"]
+atlas = ExtResource("1_hdp3t")
+region = Rect2(848, 0, 212, 158)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_hdp3t"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_71pa8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_05x41")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gqbix")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oysan")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sb2pt")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="StaticBody2D" type="StaticBody2D" unique_id=1349750806]
+script = ExtResource("1_gptku")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1782387963]
+scale = Vector2(2.11792, 2.08228)
+sprite_frames = SubResource("SpriteFrames_hdp3t")
+offset = Vector2(0, -64.395)
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="." unique_id=66860377]
+position = Vector2(-220, 30)
+polygon = PackedVector2Array(137, -38, 136, -187, 445, -260, 443, -118)

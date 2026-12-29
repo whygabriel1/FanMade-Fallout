@@ -1,0 +1,40 @@
+[gd_scene load_steps=5 format=3 uid="uid://d00frda6211fx"]
+
+[ext_resource type="Script" uid="uid://d2vyu8slvdwk3" path="res://data/character.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://bl4qvxkg57yvj" path="res://data/character_vault1/down_right.png" id="2_ij6vw"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_ghijl"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_ij6vw")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_ij6vw"]
+radius = 13.0
+
+[node name="CharacterBody2D" type="CharacterBody2D"]
+scale = Vector2(2.32, 2)
+motion_mode = 1
+script = ExtResource("1_script")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+scale = Vector2(0.8, 0.778)
+sprite_frames = SubResource("SpriteFrames_ghijl")
+offset = Vector2(0, -64.155)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(0, -8.5)
+
+[node name="AimRay" type="RayCast2D" parent="."]
+position = Vector2(0, -1)
+target_position = Vector2(0, -100)
+collide_with_areas = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0.431034, -12)
+shape = SubResource("CircleShape2D_ij6vw")

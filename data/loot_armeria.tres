@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="LootTable" format=3 uid="uid://denl0i36umkr8"]
+
+[ext_resource type="Script" uid="uid://cmjmxevn6tvc1" path="res://data/loot_entry.gd" id="1_fdbyw"]
+[ext_resource type="Script" uid="uid://da5ek7cx7nhwf" path="res://data/loot_table.gd" id="2_h7guu"]
+
+[sub_resource type="Resource" id="Resource_fdbyw"]
+script = ExtResource("1_fdbyw")
+
+[resource]
+script = ExtResource("2_h7guu")
+entries = Array[ExtResource("1_fdbyw")]([SubResource("Resource_fdbyw")])

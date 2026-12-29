@@ -1,0 +1,46 @@
+[gd_scene format=3 uid="uid://c7gbvux45w7et"]
+
+[ext_resource type="Script" uid="uid://b8dq1kto8p3hi" path="res://data/vehicles/highwayman/highwayman.gd" id="1_hw_script"]
+[ext_resource type="Texture2D" uid="uid://b4vn8ikvy8bfg" path="res://data/vehicles/highwayman/highwayman_spritesheet_32dir.png" id="2_hw_sheet"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_hw_interact"]
+radius = 165.0
+
+[node name="Highwayman" type="CharacterBody2D" unique_id=1530743188]
+y_sort_enabled = true
+motion_mode = 1
+script = ExtResource("1_hw_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=639294624]
+texture_filter = 1
+position = Vector2(0, -40)
+scale = Vector2(1.55, 1.55)
+texture = ExtResource("2_hw_sheet")
+hframes = 7
+vframes = 32
+frame = 24
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="." unique_id=1903197887]
+polygon = PackedVector2Array(-72, -31, -7, 32, 9, 26, 24, 42, 24, 57, 43, 63, 99, 43, 124, 31, 122, 14, 97, -16, 66, -38, 50, -55, -7, -96, -35, -110, -82, -91, -93, -86, -100, -68)
+
+[node name="InteractArea" type="Area2D" parent="." unique_id=71155721]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractArea" unique_id=414908565]
+position = Vector2(-1, -35)
+shape = SubResource("CircleShape2D_hw_interact")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1349573150]
+position = Vector2(0, -28)
+enabled = false
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+
+[node name="PromptLabel" type="Label" parent="." unique_id=1583748025]
+visible = false
+z_index = 20
+offset_left = -130.0
+offset_top = -148.0
+offset_right = 130.0
+offset_bottom = -118.0
+text = "[E] Entrar al Highwayman"
+horizontal_alignment = 1

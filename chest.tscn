@@ -1,0 +1,19 @@
+[gd_scene load_steps=4 format=3 uid="uid://dye2kw34jb35i"]
+
+[ext_resource type="Script" uid="uid://dp7tcrd510y5" path="res://data/chest.gd" id="1_chest"]
+[ext_resource type="Texture2D" uid="uid://de6dt5jeyruxx" path="res://data/enviroment/chest1.png" id="2_sprite"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
+size = Vector2(66.5, 18)
+
+[node name="Chest" type="StaticBody2D"]
+z_index = 1
+script = ExtResource("1_chest")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(2, 2)
+texture = ExtResource("2_sprite")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(3.25, -4)
+shape = SubResource("RectangleShape2D_1")

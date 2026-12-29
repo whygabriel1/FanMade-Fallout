@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://comeeb2440x11"]
+
+[ext_resource type="Texture2D" uid="uid://cs7bvc5opte05" path="res://data/pillar.png" id="1_hm83i"]
+
+[node name="pilar" type="StaticBody2D" unique_id=99554199]
+z_index = 1
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1031899951]
+position = Vector2(-1, -44)
+scale = Vector2(1.59214, 1.60535)
+texture = ExtResource("1_hm83i")
+offset = Vector2(0, -49.875)
+
+[node name="CollisionPolygon2D2" type="CollisionPolygon2D" parent="." unique_id=877987184]
+visible = false
+z_index = 1
+position = Vector2(6, -1)
+scale = Vector2(1.4, 1)
+polygon = PackedVector2Array(14.2857, -44, -10.7143, -41, -42.8572, -35, -57.1429, -44, -57.1429, -59, -38.5715, -71, -24.2857, -72, 2.14286, -86, 35, -77, 47.8572, -78, 50.0001, -60, 50.0001, -48)
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="." unique_id=1014935314]
+z_index = 1
+position = Vector2(-408, -515)
+scale = Vector2(0.98134, 1.00383)
+polygon = PackedVector2Array(448, 472, 399, 475, 371, 464, 369, 453, 385, 445, 421, 431, 473, 441, 473, 455)
