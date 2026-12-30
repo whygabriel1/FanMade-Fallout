@@ -96,10 +96,14 @@ var _patrol_target: Vector2 = Vector2.ZERO
 var _idle_timer: float = 0.0
 
 # ─────────────────────────────────────────────────────────
-#   Cooldown de ataque
+#   Cooldown de ataque y estados de Targeted Shots
 # ─────────────────────────────────────────────────────────
 var _attack_timer: float = 0.0
 var _can_attack: bool = true
+var _stun_timer: float = 0.0
+var _crippled_leg_timer: float = 0.0
+var _crippled_arm_timer: float = 0.0
+var _blind_timer: float = 0.0
 
 # ─────────────────────────────────────────────────────────
 #   _ready
@@ -154,6 +158,19 @@ func _physics_process(delta: float) -> void:
 	# Fallout 2: isoDisable() — congelar IA/movimiento durante diálogos
 	if GameState.is_dialogue_open:
 		velocity = Vector2.ZERO
+		return
+
+	# Temporizadores de estados tácticos (Targeted Shots)
+	if _crippled_leg_timer > 0.0:
+		_crippled_leg_timer = maxf(0.0, _crippled_leg_timer - delta)
+	if _crippled_arm_timer > 0.0:
+		_crippled_arm_timer = maxf(0.0, _crippled_arm_timer - delta)
+	if _blind_timer > 0.0:
+		_blind_timer = maxf(0.0, _blind_timer - delta)
+	if _stun_timer > 0.0:
+		_stun_timer = maxf(0.0, _stun_timer - delta)
+		velocity = Vector2.ZERO
+		queue_redraw()
 		return
 
 	# Cooldown de ataque
@@ -266,7 +283,8 @@ func _execute_state(delta: float) -> void:
 				
 				var stop_dist := (attack_range * 0.78) if is_ranged else maxf(min_player_gap, melee_range - 4.0)
 				if dist > stop_dist:
-					velocity = dir * (move_speed + stats.agility * 4.0)
+					var leg_mult := 0.45 if _crippled_leg_timer > 0.0 else 1.0
+					velocity = dir * (move_speed + stats.agility * 4.0) * leg_mult
 				else:
 					velocity = Vector2.ZERO
 
@@ -338,10 +356,39 @@ func _perform_enemy_attack() -> void:
 	EventBus.combat_message.emit("%s: %s" % [enemy_name, result["message"]], result["color"])
 
 	_can_attack = false
-	_attack_timer = stats.attack_cooldown
+	var arm_mult := 1.6 if _crippled_arm_timer > 0.0 else 1.0
+	_attack_timer = stats.attack_cooldown * arm_mult
 	if is_instance_valid(_player):
 		_facing_key = _dir_to_key(_player.global_position - global_position)
 	_play_action_anim("attack_" + _facing_key)
+
+func apply_targeted_effect(effect: String) -> void:
+	if _state == State.DEAD or effect.is_empty():
+		return
+	var scene := get_tree().current_scene
+	var pos := global_position + Vector2(0, -56)
+	match effect:
+		"blinded":
+			_blind_timer = 5.0
+			_stun_timer = maxf(_stun_timer, 0.8)
+			if scene:
+				FloatingLabel.spawn(scene, pos, "CEGADO!", Color(1.0, 0.85, 0.25))
+		"stunned":
+			_stun_timer = maxf(_stun_timer, 1.8)
+			if scene:
+				FloatingLabel.spawn(scene, pos, "ATURDIDO!", Color(1.0, 0.65, 0.2))
+		"knocked_down":
+			_stun_timer = maxf(_stun_timer, 1.5)
+			if scene:
+				FloatingLabel.spawn(scene, pos, "DERRIBADO!", Color(1.0, 0.55, 0.2))
+		"crippled_leg":
+			_crippled_leg_timer = 6.0
+			if scene:
+				FloatingLabel.spawn(scene, pos, "PIERNA LISIADA!", Color(0.95, 0.45, 0.35))
+		"crippled_arm":
+			_crippled_arm_timer = 6.0
+			if scene:
+				FloatingLabel.spawn(scene, pos, "BRAZO LISIADO!", Color(0.95, 0.55, 0.35))
 
 func _flash_enemy_muzzle(dir: Vector2) -> void:
 	if _muzzle_light == null:

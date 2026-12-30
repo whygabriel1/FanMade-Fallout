@@ -20,9 +20,6 @@ hframes = 7
 vframes = 32
 frame = 24
 
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="." unique_id=1903197887]
-polygon = PackedVector2Array(-72, -31, -7, 32, 9, 26, 24, 42, 24, 57, 43, 63, 99, 43, 124, 31, 122, 14, 97, -16, 66, -38, 50, -55, -7, -96, -35, -110, -82, -91, -93, -86, -100, -68)
-
 [node name="InteractArea" type="Area2D" parent="." unique_id=71155721]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InteractArea" unique_id=414908565]

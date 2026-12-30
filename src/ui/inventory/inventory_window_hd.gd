@@ -186,11 +186,35 @@ func _build_ui() -> void:
 		_slot_btns[skey] = sbtn
 
 	# 5. Monitor derecho: Detalles / Stats (x=926..1222, y=152..584)
+	# Perímetro visible + ScrollContainer para evitar cualquier desbordamiento de texto.
+	var detail_frame := PanelContainer.new()
+	detail_frame.position = Vector2(930, 156)
+	detail_frame.size = Vector2(288, 424)
+	detail_frame.clip_contents = true
+	var detail_sb := StyleBoxFlat.new()
+	detail_sb.bg_color = Color(0.0, 0.02, 0.0, 0.15)
+	detail_sb.border_color = Color(0.32, 0.96, 0.34, 0.32)
+	for side in [SIDE_TOP, SIDE_BOTTOM, SIDE_LEFT, SIDE_RIGHT]:
+		detail_sb.set_border_width(side, 1)
+	detail_sb.set_corner_radius_all(2)
+	detail_sb.content_margin_left = 10
+	detail_sb.content_margin_right = 10
+	detail_sb.content_margin_top = 8
+	detail_sb.content_margin_bottom = 8
+	detail_frame.add_theme_stylebox_override("panel", detail_sb)
+	_board.add_child(detail_frame)
+
+	var detail_scroll := ScrollContainer.new()
+	detail_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detail_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	detail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	detail_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	detail_frame.add_child(detail_scroll)
+
 	_detail_vbox = VBoxContainer.new()
-	_detail_vbox.position = Vector2(932, 158)
-	_detail_vbox.size = Vector2(284, 420)
-	_detail_vbox.add_theme_constant_override("separation", 8)
-	_board.add_child(_detail_vbox)
+	_detail_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_detail_vbox.add_theme_constant_override("separation", 5)
+	detail_scroll.add_child(_detail_vbox)
 
 	# 6. Área clicable sobre el botón rojo 3D LISTO
 	var close_btn := Button.new()
@@ -293,6 +317,8 @@ func _make_item_row(item: ItemData) -> Control:
 	name_lbl.text = item.display_name + qty
 	name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	name_lbl.clip_text = true
+	name_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	name_lbl.add_theme_font_size_override("font_size", 18)
 	name_lbl.add_theme_color_override("font_color", FalloutTheme.COL_CRT_GREEN if is_sel else FalloutTheme.COL_TEXT)
 	name_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -347,6 +373,7 @@ func _update_slot_btn(key: String, item: ItemData, empty_txt: String) -> void:
 		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lbl.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 		lbl.add_theme_font_size_override("font_size", 18)
 		lbl.add_theme_color_override("font_color", FalloutTheme.COL_TEXT)
 		lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -363,14 +390,14 @@ func _refresh_details() -> void:
 		_selected_item = null
 		var hdr := Label.new()
 		hdr.text = "ESTADÍSTICAS DEL MORADOR"
-		var hdr_font := FalloutTheme.get_header_font()
-		if hdr_font != null:
-			hdr.add_theme_font_override("font", hdr_font)
-		hdr.add_theme_font_size_override("font_size", 16) # 1x exacto de font3.fnt
+		hdr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		hdr.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		hdr.add_theme_font_size_override("font_size", 18) # 2x exacto de font1.fnt (fallout2-ce inventoryRenderSummary usa 101)
 		hdr.add_theme_color_override("font_color", FalloutTheme.COL_AMBER)
 		_detail_vbox.add_child(hdr)
 		if _stats != null:
 			var info := Label.new()
+			info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			info.add_theme_font_size_override("font_size", 18)
 			info.add_theme_color_override("font_color", FalloutTheme.COL_CRT_GREEN)
@@ -389,7 +416,7 @@ func _refresh_details() -> void:
 	if it.icon != null:
 		var big_ic := TextureRect.new()
 		big_ic.texture = it.icon
-		big_ic.custom_minimum_size = Vector2(120, 80)
+		big_ic.custom_minimum_size = Vector2(110, 64)
 		big_ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		big_ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		big_ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -397,15 +424,15 @@ func _refresh_details() -> void:
 
 	var nm := Label.new()
 	nm.text = it.display_name
-	var nm_font := FalloutTheme.get_header_font()
-	if nm_font != null:
-		nm.add_theme_font_override("font", nm_font)
-	nm.add_theme_font_size_override("font_size", 16) # 1x exacto de font3.fnt
+	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	nm.add_theme_font_size_override("font_size", 18) # 2x exacto de font1.fnt (fallout2-ce inventoryRenderSummary usa 101)
 	nm.add_theme_color_override("font_color", FalloutTheme.COL_AMBER)
 	_detail_vbox.add_child(nm)
 
 	var desc := Label.new()
 	desc.text = it.description
+	desc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	desc.add_theme_font_size_override("font_size", 18)
 	desc.add_theme_color_override("font_color", FalloutTheme.COL_TEXT)

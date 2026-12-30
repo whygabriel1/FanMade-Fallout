@@ -11,6 +11,72 @@ extends RefCounted
 ##   4. Aplicar armadura        fórmula DT + DR
 
 # ─────────────────────────────────────────────────────────
+#   Zonas de impacto — valores exactos de fallout2-ce/src/combat.cc (L172, L3853)
+# ─────────────────────────────────────────────────────────
+enum HitLocation {
+	HEAD,
+	LEFT_ARM,
+	RIGHT_ARM,
+	TORSO,
+	RIGHT_LEG,
+	LEFT_LEG,
+	EYES,
+	GROIN,
+	UNCALLED,
+}
+
+const HIT_LOCATION_PENALTIES := {
+	HitLocation.HEAD:      -40,
+	HitLocation.LEFT_ARM:  -30,
+	HitLocation.RIGHT_ARM: -30,
+	HitLocation.TORSO:       0,
+	HitLocation.RIGHT_LEG: -20,
+	HitLocation.LEFT_LEG:  -20,
+	HitLocation.EYES:      -60,
+	HitLocation.GROIN:     -30,
+	HitLocation.UNCALLED:    0,
+}
+
+const HIT_LOCATION_LABELS := {
+	HitLocation.HEAD:      "Cabeza",
+	HitLocation.LEFT_ARM:  "Brazo izq.",
+	HitLocation.RIGHT_ARM: "Brazo der.",
+	HitLocation.TORSO:     "Torso",
+	HitLocation.RIGHT_LEG: "Pierna der.",
+	HitLocation.LEFT_LEG:  "Pierna izq.",
+	HitLocation.EYES:      "Ojos",
+	HitLocation.GROIN:     "Ingle",
+	HitLocation.UNCALLED:  "Cuerpo",
+}
+
+static func get_location_penalty(hit_location: int) -> int:
+	return int(HIT_LOCATION_PENALTIES.get(hit_location, 0))
+
+static func get_location_label(hit_location: int) -> String:
+	return str(HIT_LOCATION_LABELS.get(hit_location, "Cuerpo"))
+
+static func calc_hit_chance(
+		attacker: CharacterStats,
+		target: CharacterStats,
+		weapon: WeaponData,
+		distance_px: float = 0.0,
+		hit_location: int = HitLocation.UNCALLED) -> int:
+	var skill := _get_skill(attacker, weapon.skill_type)
+	var loc_pen := get_location_penalty(hit_location)
+	if weapon.is_ranged:
+		var dist_pen := 0
+		if distance_px > weapon.range_px:
+			dist_pen = int((distance_px - weapon.range_px) / 50.0)
+		return clampi(skill - target.armor_class - dist_pen + loc_pen, 5, 95)
+	var melee_bonus := 20 if (weapon.skill_type == "melee" or weapon.skill_type == "unarmed") else 0
+	return clampi(skill + melee_bonus - target.armor_class + loc_pen, 5, 95)
+
+static func calc_crit_chance(attacker: CharacterStats, hit_location: int = HitLocation.UNCALLED) -> int:
+	# fallout2-ce combat.cc L3853: chance - hit_location_penalty[loc] (penalización negativa suma crítico)
+	var loc_pen := get_location_penalty(hit_location)
+	return clampi(attacker.luck - loc_pen, 1, 95)
+
+# ─────────────────────────────────────────────────────────
 #   Estructura del resultado de combate
 # ─────────────────────────────────────────────────────────
 ## Devuelve un Dictionary con:
@@ -30,31 +96,26 @@ extends RefCounted
 static func resolve_melee_attack(
 		attacker: CharacterStats,
 		target:   CharacterStats,
-		weapon:   WeaponData) -> Dictionary:
+		weapon:   WeaponData,
+		hit_location: int = HitLocation.UNCALLED) -> Dictionary:
 
 	var result := _empty_result()
-
-	# ── Skill de acierto según tipo de arma ───────────────
-	var skill := _get_skill(attacker, weapon.skill_type)
+	result["hit_location"] = hit_location
 
 	# ── 1. Tirada de Acierto ──────────────────────────────
-	# Probabilidad = Skill del atacante − AC del defensor
-	# Melee/unarmed recibe +20 de bono base (alcance 0, sin penalización de distancia)
-	# Rango forzado: mínimo 5%, máximo 95% (nunca imposible ni garantizado)
-	var melee_bonus := 20 if (weapon.skill_type == "melee" or weapon.skill_type == "unarmed") else 0
-	var hit_chance := clampi(skill + melee_bonus - target.armor_class, 5, 95)
+	var hit_chance := calc_hit_chance(attacker, target, weapon, 0.0, hit_location)
+	var loc_tag := ("[%s] " % get_location_label(hit_location)) if hit_location != HitLocation.UNCALLED else ""
 	result["hit_chance"] = hit_chance
 	result["roll_hit"]   = randi() % 100 + 1   # 1–100
 
 	if result["roll_hit"] > hit_chance:
-		# Fallo: clasificar en "evadido" (fallo por poco) o "fallo total"
 		var near_miss: bool = (int(result["roll_hit"]) - hit_chance) <= 10
 		if near_miss:
-			result["message"] = "¡Evadido!  (dado %d vs %d)" % [result["roll_hit"], hit_chance]
-			result["color"]   = Color(0.9, 0.75, 0.2)   # amarillo
+			result["message"] = "%s¡Evadido!  (dado %d vs %d)" % [loc_tag, result["roll_hit"], hit_chance]
+			result["color"]   = Color(0.9, 0.75, 0.2)
 		else:
-			result["message"] = "Fallo  (dado %d vs %d)" % [result["roll_hit"], hit_chance]
-			result["color"]   = Color(0.55, 0.55, 0.55) # gris
+			result["message"] = "%sFallo  (dado %d vs %d)" % [loc_tag, result["roll_hit"], hit_chance]
+			result["color"]   = Color(0.55, 0.55, 0.55)
 		return result
 
 	result["hit"] = true
@@ -62,30 +123,32 @@ static func resolve_melee_attack(
 	# ── 2. Tirada de Daño ─────────────────────────────────
 	result["damage_raw"] = randi_range(weapon.damage_min, weapon.damage_max)
 
-	# ── 3. Tirada de Crítico (Suerte) ─────────────────────
+	# ── 3. Tirada de Crítico (Suerte + bono por zona fallout2-ce) ──
+	var crit_chance := calc_crit_chance(attacker, hit_location)
 	result["roll_crit"] = randi() % 100 + 1
-	result["critical"]  = result["roll_crit"] <= attacker.luck
+	result["critical"]  = result["roll_crit"] <= crit_chance
 
 	if result["critical"]:
-		# Crítico: daño x2, ignora DT (pero no DR)
-		result["damage_raw"]   = result["damage_raw"] * 2
+		var crit_mult := 3 if hit_location == HitLocation.EYES else 2
+		result["damage_raw"]   = result["damage_raw"] * crit_mult
 		result["damage_final"] = int(result["damage_raw"] * (1.0 - target.damage_resistance))
-		result["message"] = "CRITICO! %d dmg (d%d/%d, x2, ignora DT)" % [
-			result["damage_final"], result["roll_hit"], hit_chance]
-		result["color"]   = Color(1.0, 0.3, 0.1)   # naranja-rojo
+		result["status_effect"] = _roll_location_effect(hit_location, true)
+		result["message"] = "%sCRITICO! %d dmg (d%d/%d, x%d, ignora DT)" % [
+			loc_tag, result["damage_final"], result["roll_hit"], hit_chance, crit_mult]
+		result["color"]   = Color(1.0, 0.3, 0.1)
 	else:
-		# Normal: aplicar DT luego DR
 		var after_dt := maxi(0, result["damage_raw"] - target.damage_threshold)
 		result["damage_final"] = int(after_dt * (1.0 - target.damage_resistance))
+		result["status_effect"] = _roll_location_effect(hit_location, false)
 
 		if result["damage_final"] == 0:
-			result["message"] = "Sin daño (d%d/%d, blq. DT %d)" % [
-				result["roll_hit"], hit_chance, target.damage_threshold]
-			result["color"]   = Color(0.4, 0.8, 1.0)  # azul claro
+			result["message"] = "%sSin daño (d%d/%d, blq. DT %d)" % [
+				loc_tag, result["roll_hit"], hit_chance, target.damage_threshold]
+			result["color"]   = Color(0.4, 0.8, 1.0)
 		else:
-			result["message"] = "%d dmg (d%d/%d, %d - DT %d)" % [
-				result["damage_final"], result["roll_hit"], hit_chance, result["damage_raw"], target.damage_threshold]
-			result["color"]   = Color(1.0, 0.9, 0.9)  # blanco rosado
+			result["message"] = "%s%d dmg (d%d/%d, %d - DT %d)" % [
+				loc_tag, result["damage_final"], result["roll_hit"], hit_chance, result["damage_raw"], target.damage_threshold]
+			result["color"]   = Color(1.0, 0.9, 0.9)
 
 	return result
 
@@ -96,48 +159,48 @@ static func resolve_ranged_attack(
 		attacker:    CharacterStats,
 		target:      CharacterStats,
 		weapon:      WeaponData,
-		distance_px: float) -> Dictionary:
+		distance_px: float,
+		hit_location: int = HitLocation.UNCALLED) -> Dictionary:
 
-	# Penalización de distancia: −1 por cada 50 px fuera del rango efectivo
-	var penalty := 0
-	if distance_px > weapon.range_px:
-		penalty = int((distance_px - weapon.range_px) / 50.0)
-
-	# Mismo flujo que melee pero con penalización de distancia
 	var result := _empty_result()
-	var skill      := _get_skill(attacker, weapon.skill_type)
-	var hit_chance := clampi(skill - target.armor_class - penalty, 5, 95)
+	result["hit_location"] = hit_location
+	var hit_chance := calc_hit_chance(attacker, target, weapon, distance_px, hit_location)
+	var loc_tag := ("[%s] " % get_location_label(hit_location)) if hit_location != HitLocation.UNCALLED else ""
 	result["hit_chance"] = hit_chance
 	result["roll_hit"]   = randi() % 100 + 1
 
 	if result["roll_hit"] > hit_chance:
 		var near_miss: bool = (int(result["roll_hit"]) - hit_chance) <= 10
-		result["message"] = ("¡Evadido!" if near_miss else "Fallo") + \
+		result["message"] = loc_tag + ("¡Evadido!" if near_miss else "Fallo") + \
 			"  (dado %d vs %d, dist %.0fpx)" % [result["roll_hit"], hit_chance, distance_px]
 		result["color"] = Color(0.55, 0.55, 0.55)
 		return result
 
 	result["hit"]        = true
 	result["damage_raw"] = randi_range(weapon.damage_min, weapon.damage_max)
+	var crit_chance      := calc_crit_chance(attacker, hit_location)
 	result["roll_crit"]  = randi() % 100 + 1
-	result["critical"]   = result["roll_crit"] <= attacker.luck
+	result["critical"]   = result["roll_crit"] <= crit_chance
 
 	if result["critical"]:
-		result["damage_raw"]   = result["damage_raw"] * 2
+		var crit_mult := 3 if hit_location == HitLocation.EYES else 2
+		result["damage_raw"]   = result["damage_raw"] * crit_mult
 		result["damage_final"] = int(result["damage_raw"] * (1.0 - target.damage_resistance))
-		result["message"] = "CRITICO! %d dmg (d%d/%d, x2, ignora DT)" % [
-			result["damage_final"], result["roll_hit"], hit_chance]
+		result["status_effect"] = _roll_location_effect(hit_location, true)
+		result["message"] = "%sCRITICO! %d dmg (d%d/%d, x%d, ignora DT)" % [
+			loc_tag, result["damage_final"], result["roll_hit"], hit_chance, crit_mult]
 		result["color"]   = Color(1.0, 0.3, 0.1)
 	else:
 		var after_dt := maxi(0, result["damage_raw"] - target.damage_threshold)
 		result["damage_final"] = int(after_dt * (1.0 - target.damage_resistance))
+		result["status_effect"] = _roll_location_effect(hit_location, false)
 		if result["damage_final"] == 0:
-			result["message"] = "Sin daño (d%d/%d, DT %d)" % [
-				result["roll_hit"], hit_chance, target.damage_threshold]
+			result["message"] = "%sSin daño (d%d/%d, DT %d)" % [
+				loc_tag, result["roll_hit"], hit_chance, target.damage_threshold]
 			result["color"] = Color(0.4, 0.8, 1.0)
 		else:
-			result["message"] = "%d dmg (d%d/%d, %d - DT %d)" % [
-				result["damage_final"], result["roll_hit"], hit_chance, result["damage_raw"], target.damage_threshold]
+			result["message"] = "%s%d dmg (d%d/%d, %d - DT %d)" % [
+				loc_tag, result["damage_final"], result["roll_hit"], hit_chance, result["damage_raw"], target.damage_threshold]
 			result["color"] = Color(1.0, 0.9, 0.9)
 
 	return result
@@ -169,15 +232,32 @@ static func _get_skill(stats: CharacterStats, skill_type: String) -> int:
 		"melee":        return stats.skill_melee
 		_:              return stats.skill_melee
 
+static func _roll_location_effect(hit_location: int, is_critical: bool) -> String:
+	match hit_location:
+		HitLocation.EYES:
+			return "blinded" if is_critical else ""
+		HitLocation.HEAD:
+			return "stunned" if is_critical else ""
+		HitLocation.LEFT_LEG, HitLocation.RIGHT_LEG:
+			return "crippled_leg" if (is_critical or randi() % 100 < 35) else ""
+		HitLocation.LEFT_ARM, HitLocation.RIGHT_ARM:
+			return "crippled_arm" if (is_critical or randi() % 100 < 35) else ""
+		HitLocation.GROIN:
+			return "knocked_down" if is_critical else ""
+		_:
+			return ""
+
 static func _empty_result() -> Dictionary:
 	return {
-		"hit":          false,
-		"critical":     false,
-		"damage_raw":   0,
-		"damage_final": 0,
-		"roll_hit":     0,
-		"roll_crit":    0,
-		"hit_chance":   0,
-		"message":      "",
-		"color":        Color.WHITE,
+		"hit":           false,
+		"critical":      false,
+		"damage_raw":    0,
+		"damage_final":  0,
+		"roll_hit":      0,
+		"roll_crit":     0,
+		"hit_chance":    0,
+		"hit_location":  HitLocation.UNCALLED,
+		"status_effect": "",
+		"message":       "",
+		"color":         Color.WHITE,
 	}

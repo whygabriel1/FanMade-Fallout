@@ -14,6 +14,10 @@ Lee este archivo **antes** de editar código, escenas o assets del proyecto.
 - **Nombres de variables en GDScript:** evitar declarar la misma variable local (`var scene`, `var result`, etc.) dos veces en distintos `if` del mismo alcance de función (Godot 4 lo marca como `Parser Error`).
 - **Separar física de renderizado en vehículos:** usar ángulo continuo (`_heading_rad`) para `OBB_Isometric` (`CollisionPolygon2D`) y el índice cuantizado (`0..31`) solo para `sprite.frame_coords`.
 - **No agregar sacudida de cámara** en armas/combate salvo que el usuario lo pida explícitamente.
+- **Límites de texto y fuentes en UI (sin bordes extra visibles):**
+  - Todo bloque de texto dentro de marcos prerenderizados (`InventoryWindowHD`, `LootWindow`, `DialoguePanel`) debe quedar contenido en un `ScrollContainer` (sin scroll horizontal) o con `clip_contents = true`, `autowrap_mode = TextServer.AUTOWRAP_WORD_SMART` y `size_flags_horizontal = Control.SIZE_EXPAND_FILL` (o `clip_text` / `OVERRUN_TRIM_ELLIPSIS` en filas de una línea). No dibujar bordes visibles de depuración sobre los monitores.
+  - Perímetro de `InventoryWindowHD` (`1280×760`): lista izquierda `x=58..574, y=152..694` (`516×542 px`); monitor derecho *Detalles/Stats* `x=930..1218, y=156..580` (`288×424 px`, margen interno `10×8 px`, ancho útil **`268 px`**); bahías de equipo `x=624..876` (`252 px`).
+  - Convención verificada en `fallout2-ce`: **`font1.fnt` (`101`, 9 px / 18 px 2×)** para todo el contenido CRT de inventario, saqueo y diálogo (`inventoryRenderSummary`, `game_dialog.cc`); **`font3.fnt` (`103`, 16 px 1×)** solo para botones y encabezados de menú (`options.cc`, ventana de cantidad).
 - **Mover archivos de Godot:** nunca mover `.tscn`/`.gd`/`.png` con referencias `uid://` desde fuera del editor sin actualizar los `res://` afectados.
 
 ## 3. Pipeline de assets (Blender 3.6.0 y FRM)

@@ -74,6 +74,15 @@ var _debug_hud_mode: bool = false
 var _pause_layer: CanvasLayer = null
 var _paused: bool = false
 
+# ── Targeted Shots (V) ──────────────────────────────────
+var _targeted_layer: CanvasLayer = null
+var _targeted_open: bool = false
+
+# ── Fallout 2 "gEgg" cutout (transparencia detrás de muros/techos) ──
+var _egg_materials: Array[ShaderMaterial] = []
+var _egg_wall_layers: Array[TileMapLayer] = []
+var _egg_strength: float = 0.0
+
 @export var idle_base_path: String = "res://data/character_vault1"
 @export var walk_base_path: String = "res://data/character_vault1/up_walk"
 @export var direction_folders: Dictionary = {
@@ -236,9 +245,10 @@ func _ready() -> void:
 	
 	# Conectar señal de animación terminada
 	sprite.animation_finished.connect(_on_animation_finished)
+	call_deferred("_setup_fallout_egg_cutout")
 
 func _physics_process(delta: float) -> void:
-	if _is_dead or GameState.is_dialogue_open:
+	if _is_dead or GameState.is_dialogue_open or _targeted_open:
 		velocity = Vector2.ZERO
 		move_and_slide()
 		return
@@ -312,6 +322,7 @@ func _physics_process(delta: float) -> void:
 	_update_aim()
 	_update_facing()
 	_update_animation()
+	_update_fallout_egg(delta)
 
 func _update_aim() -> void:
 	var mouse_global: Vector2 = get_global_mouse_position()
@@ -322,8 +333,8 @@ func _update_aim() -> void:
 			aim_ray.target_position = aim_dir.normalized() * 1000.0
 
 func _unhandled_input(event: InputEvent) -> void:
-	# Durante diálogo activo, DialoguePanel gestiona ESC y las opciones
-	if GameState.is_dialogue_open:
+	# Durante diálogo o disparo dirigido, esos paneles gestionan sus teclas
+	if GameState.is_dialogue_open or _targeted_open:
 		return
 	# ESC: cierra inventario si está abierto, si no abre/cierra pausa
 	if event.is_action_pressed("ui_cancel"):
@@ -346,6 +357,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_perform_reload()
 	elif event is InputEventKey and event.pressed and not event.is_echo() and event.physical_keycode == KEY_F:
 		_toggle_fire_mode()
+	elif event is InputEventKey and event.pressed and not event.is_echo() and event.physical_keycode == KEY_V:
+		_open_targeted_shots()
 	elif event is InputEventKey and event.pressed and not event.is_echo() and event.physical_keycode == KEY_F3:
 		_toggle_debug_hud_mode()
 
@@ -985,6 +998,138 @@ func _toggle_fire_mode() -> void:
 	EventBus.combat_message.emit(msg, col)
 
 
+# ─────────────────────────────────────────────────────────
+#   Targeted Shots (V) — Cámara lenta + selector de zona (fallout2-ce)
+# ─────────────────────────────────────────────────────────
+func _open_targeted_shots() -> void:
+	if _is_dead or _paused or _inventory_open or _targeted_open or is_punching or _is_shooting or _is_reloading or _is_drawing or _is_holstering:
+		return
+	if not _can_attack:
+		return
+	var weapon := equipped_weapon if equipped_weapon != null else WeaponData.make_fists()
+	if weapon.is_ranged and weapon.ammo_type != "" and weapon.current_clip <= 0:
+		var sc0 := get_tree().current_scene
+		if sc0:
+			FloatingLabel.spawn(sc0, global_position + Vector2(0, -42), "Cargador vacío - R para recargar", Color(1.0, 0.4, 0.2))
+		return
+	if stats != null and stats.current_stamina < 15.0:
+		var sc1 := get_tree().current_scene
+		if sc1:
+			FloatingLabel.spawn(sc1, global_position + Vector2(0, -42), "Sin STA suficiente (15)", Color(0.95, 0.75, 0.25))
+		return
+
+	var max_range := maxf(weapon.range_px * 1.45, 260.0) if weapon.is_ranged else maxf(weapon.range_px * 1.8, 120.0)
+	var mouse_pos := get_global_mouse_position()
+	var valid_targets: Array[Node2D] = []
+	for en in get_tree().get_nodes_in_group("enemy"):
+		if not is_instance_valid(en) or not (en is Node2D):
+			continue
+		var en_stats := en.get("stats") as CharacterStats
+		if en_stats == null or en_stats.is_dead():
+			continue
+		if global_position.distance_to((en as Node2D).global_position) <= max_range:
+			valid_targets.append(en as Node2D)
+
+	if valid_targets.is_empty():
+		var sc2 := get_tree().current_scene
+		if sc2:
+			FloatingLabel.spawn(sc2, global_position + Vector2(0, -42), "Sin enemigos en rango", Color(0.75, 0.75, 0.75))
+		return
+
+	# Ordenar por cercanía al cursor para seleccionar directo al enemigo bajo el mouse
+	valid_targets.sort_custom(func(a: Node2D, b: Node2D) -> bool:
+		return a.global_position.distance_squared_to(mouse_pos) < b.global_position.distance_squared_to(mouse_pos)
+	)
+
+	_targeted_open = true
+	Engine.time_scale = 0.12 # Cámara lenta táctica en tiempo real
+	AudioManager.play_sfx("but_in", -4.0, 0.02)
+
+	_targeted_layer = CanvasLayer.new()
+	_targeted_layer.layer = 85
+	_targeted_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().current_scene.add_child(_targeted_layer)
+
+	var panel := TargetedShotPanel.new()
+	_targeted_layer.add_child(panel)
+	panel.setup(stats, weapon, global_position, valid_targets, 0)
+	panel.cancelled.connect(_close_targeted_shots)
+	panel.location_selected.connect(func(target: Node2D, hit_location: int):
+		_close_targeted_shots()
+		_execute_targeted_attack(target, hit_location)
+	)
+
+
+func _close_targeted_shots() -> void:
+	Engine.time_scale = 1.0
+	_targeted_open = false
+	if is_instance_valid(_targeted_layer):
+		_targeted_layer.queue_free()
+		_targeted_layer = null
+
+
+func _execute_targeted_attack(target_node: Node2D, hit_location: int) -> void:
+	if _is_dead or not is_instance_valid(target_node):
+		return
+	var target_stats := target_node.get("stats") as CharacterStats
+	if target_stats == null or target_stats.is_dead():
+		return
+
+	var weapon := equipped_weapon if equipped_weapon != null else WeaponData.make_fists()
+	var dir_to_target := (target_node.global_position - global_position).normalized()
+	if dir_to_target.length() > 0.05:
+		facing_vector = dir_to_target
+		_update_animation()
+
+	# Costo extra de Disparo Dirigido (equivalente al +1 PA de Fallout 2)
+	_can_attack = false
+	_attack_timer = (stats.attack_cooldown if stats else 1.5) * 1.35
+	if stats != null:
+		stats.current_stamina = maxf(0.0, stats.current_stamina - 15.0)
+		EventBus.player_stamina_changed.emit(stats.current_stamina, stats.max_stamina)
+
+	var hit_world_pos := target_node.global_position + Vector2(0, -34)
+	var result: Dictionary
+	var dir_key := _dir_to_key(facing_vector)
+
+	if weapon.is_ranged:
+		if weapon.ammo_type != "":
+			weapon.current_clip = maxi(0, weapon.current_clip - 1)
+			_sync_equipped_weapon_clip()
+		var single_anim := "single_" + dir_key
+		var shoot_anim := "shoot_" + dir_key
+		var chosen_anim := single_anim if (sprite.sprite_frames.has_animation(single_anim) and sprite.sprite_frames.get_frame_count(single_anim) > 0) else shoot_anim
+		if sprite.sprite_frames.has_animation(chosen_anim) and sprite.sprite_frames.get_frame_count(chosen_anim) > 0:
+			sprite.sprite_frames.set_animation_speed(chosen_anim, 9.0)
+			_is_shooting = true
+			sprite.play(chosen_anim)
+		_trigger_muzzle_juice(facing_vector)
+		var dist := global_position.distance_to(target_node.global_position)
+		result = CombatSystem.resolve_ranged_attack(stats, target_stats, weapon, dist, hit_location)
+	else:
+		var punch_anim := "punch_" + dir_key
+		if sprite.sprite_frames.has_animation(punch_anim) and sprite.sprite_frames.get_frame_count(punch_anim) > 0:
+			is_punching = true
+			sprite.play(punch_anim)
+		AudioManager.play_sfx("punch_swing", -3.0, 0.05)
+		result = CombatSystem.resolve_melee_attack(stats, target_stats, weapon, hit_location)
+
+	if result["hit"] and result["damage_final"] > 0:
+		target_stats.apply_final_damage(result["damage_final"])
+		if target_stats.is_dead() and target_node.has_method("die"):
+			target_node.die()
+		elif not str(result.get("status_effect", "")).is_empty() and target_node.has_method("apply_targeted_effect"):
+			target_node.apply_targeted_effect(str(result["status_effect"]))
+
+	var sc := get_tree().current_scene
+	if sc:
+		FloatingLabel.spawn(sc, hit_world_pos, result["message"], result["color"])
+	if _combat_log:
+		_combat_log.add_entry(result["message"], result["color"])
+	else:
+		EventBus.combat_message.emit(result["message"], result["color"])
+
+
 func _ensure_gun_juice_nodes() -> void:
 	if _casing_particles == null:
 		_casing_particles = PlayerCombat.create_casing_particles()
@@ -1408,6 +1553,9 @@ func _on_animation_finished() -> void:
 # ─────────────────────────────────────────────────────────
 
 func _exit_tree() -> void:
+	if _targeted_open:
+		Engine.time_scale = 1.0
+		_targeted_open = false
 	GameState.unregister_player(self)
 
 ## Llamado automáticamente cuando cualquier atributo S.P.E.C.I.A.L. cambia.
@@ -1430,19 +1578,88 @@ func _apply_stats_to_movement() -> void:
 func die() -> void:
 	_is_dead = true
 	EventBus.player_died.emit()
-	
+
 	# Mostrar HUD de Game Over
 	var go_hud = GameOverHUD.new()
 	add_child(go_hud)
 	go_hud.setup()
-	
+
 	# Cambiar animación a algo que parezca muerte o simplemente detener
 	if sprite:
 		sprite.stop()
 		sprite.modulate = Color(0.5, 0.5, 0.5, 1.0) # Oscurecer un poco
-	
+
 	# Desactivar colisiones (opcional)
 	set_collision_layer_value(1, false)
+
+# ─────────────────────────────────────────────────────────
+#  Fallout 2 "gEgg" — Transparencia ovalada detrás de muros/techos
+# ─────────────────────────────────────────────────────────
+func _setup_fallout_egg_cutout() -> void:
+	const SHADER_PATH := "res://src/shaders/fallout_egg_cutout.gdshader"
+	if not ResourceLoader.exists(SHADER_PATH):
+		return
+	var sh := load(SHADER_PATH) as Shader
+	if sh == null:
+		return
+	var root := get_tree().current_scene
+	if root == null:
+		return
+	_egg_materials.clear()
+	_egg_wall_layers.clear()
+	for node in root.get_children():
+		if not (node is TileMapLayer):
+			continue
+		var layer := node as TileMapLayer
+		var lname := layer.name.to_lower()
+		# Aplicar automáticamente a TileMapLayer2 (muros), *Wall*, *Roof* o grupo "egg_cutout"
+		if lname == "tilemaplayer2" or lname.contains("wall") or lname.contains("roof") or layer.is_in_group("egg_cutout"):
+			var smat := ShaderMaterial.new()
+			smat.shader = sh
+			layer.material = smat
+			_egg_materials.append(smat)
+			_egg_wall_layers.append(layer)
+
+func _update_fallout_egg(delta: float) -> void:
+	if _egg_materials.is_empty():
+		return
+	# 1) Detección continua por colisión de muros (Capa 1) al sur del Morador:
+	#    los muros 4x solo ocupan 1 celda en TileMapLayer2, pero su polígono de colisión es continuo.
+	var occluded := false
+	var space := get_world_2d().direct_space_state
+	if space != null:
+		for x_off in [-26.0, 0.0, 26.0]:
+			var q := PhysicsRayQueryParameters2D.create(
+				global_position + Vector2(x_off, 6.0),
+				global_position + Vector2(x_off, 155.0),
+				1, # Capa 1: muros sólidos
+				[get_rid()]
+			)
+			var hit := space.intersect_ray(q)
+			if not hit.is_empty():
+				occluded = true
+				break
+
+	# 2) Fallback para techos (Roof_Dark) que no tienen colisión física
+	if not occluded:
+		for layer in _egg_wall_layers:
+			if not is_instance_valid(layer) or not layer.visible:
+				continue
+			if not layer.name.to_lower().contains("roof"):
+				continue
+			for off in [Vector2(0, -48), Vector2(-24, -48), Vector2(24, -48), Vector2(0, -16)]:
+				var cell: Vector2i = layer.local_to_map(layer.to_local(global_position + off))
+				if layer.get_cell_source_id(cell) != -1:
+					occluded = true
+					break
+			if occluded:
+				break
+
+	var target := 1.0 if occluded else 0.0
+	_egg_strength = move_toward(_egg_strength, target, delta * 8.0)
+	for smat in _egg_materials:
+		smat.set_shader_parameter("player_world_pos", global_position)
+		smat.set_shader_parameter("egg_strength", _egg_strength)
 
 # ─────────────────────────────────────────────────────────
 #  Sistema de Armas — ciclo B, shoot animations

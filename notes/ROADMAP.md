@@ -26,7 +26,7 @@ Objetivo del **Vertical Slice**: una zona corta pero **completa y pulida** (5–
 
 ---
 
-## 🔄 Fase Actual — `v0.7.0`: Enemigos Reales y Combate del Vertical Slice
+## ✅ `v0.7.0` Completado — Enemigos Reales y Combate del Vertical Slice
 - [x] Reemplazar el sprite rojo placeholder de `Enemy` usando sprites convertidos con `frm_to_godot.py` (**Hormiga Gigante** `MAANTT*` → `data/enemy/giant_ant/`, 330 PNGs).
 - [x] IA enemiga básica mejorada: patrulla → detección → persecución → golpe/mordisco + animaciones `hit`.
 - [x] Cadáver saqueable (*lootable corpse*) al morir un enemigo reutilizando `LootWindow` (persistente en el suelo estilo Fallout).
@@ -35,7 +35,7 @@ Objetivo del **Vertical Slice**: una zona corta pero **completa y pulida** (5–
 
 ---
 
-## 🗣️ `v0.8.0`: NPCs, Diálogo y Mini-Quest
+## ✅ `v0.8.0` Completado — NPCs, Diálogo y Mini-Quest
 - [x] Sistema de diálogo sencillo estilo Fallout (`DialoguePanel` + `NPC` en `src/systems/dialogue/` y `src/entities/npc/`).
 - [x] 1 NPC (**Doc Morales**, `scenes/entities/npc_doctor.tscn`) con mini-misión *"Despeja la zona"* (hablar → eliminar 2 enemigos → recibir `50 Caps + 2 Stimpaks`).
 - [x] Objetivo activo discreto en HUD (`QuestHUD` conectado a `EventBus.quest_updated`).
@@ -48,9 +48,11 @@ Objetivo del **Vertical Slice**: una zona corta pero **completa y pulida** (5–
 - [x] SFX básicos: **15 `.ACM` originales de Fallout 2** convertidos a `.WAV` (`data/audio/sfx/`) y conectados vía **`AudioManager`** (clics UI, pistola, SMG, recarga sincronizada al 80%, cofre, puerta, arranque del Highwayman, ataques y muertes) + loop V8 procedural.
 - [ ] **Deuda técnica de audio:** reemplazar `v8_engine_loop.wav` procedural por un sample V8 real de los 50 (libre de derechos) y pulir el último detalle/blip de audio pendiente.
 - [x] **Inventario moderno HD:** `invbox_modern_hd.png` (Blender 3D) montado en `InventoryWindowHD` con filtros, íconos reales de `art/inven/`, vista previa del Morador, equipo y detalles CRT.
-- [x] **LootWindow moderno HD:** `lootbox_modern_hd.png` (Blender 3D + Bayer 1998) montado en `data/loot_window.gd` con `MORADOR`, `SAQUEO`, `← TODO`, íconos y fuentes reales.
+- [x] **LootWindow moderno HD:** `lootbox_modern_hd.png` (Blender 3D + Bayer 1998) montado en `data/loot_window.gd` con `MORADOR`, `SAQUEO`, `<< TODO`, íconos y fuentes reales.
 - [ ] **Deuda de arte UI / HUD:** extraer retrato de **Doc Morales** (`art/heads/`) y pulir `AttackHUD`.
-- [ ] **Targeted Shots (`V`):** cámara lenta en tiempo real para elegir zona (ojos, cabeza, brazos, piernas, torso) con penalización de precisión y mayor cooldown/`STA`.
+- [x] **Targeted Shots (`V`):** cámara lenta en tiempo real (`Engine.time_scale = 0.12`) con `TargetedShotPanel` (`src/ui/combat/targeted_shot_panel.gd`), penalizaciones/bonos de crítico exactos de `fallout2-ce` (Ojos `-60/+60`, Cabeza `-40/+40`, Brazos/Ingle `-30/+30`, Piernas `-20/+20`, Torso `0`), estados tácticos en `enemy.gd` (`blinded`, `stunned`, `crippled_leg`, `crippled_arm`, `knocked_down`) y costo extra (`+35%` cooldown, `+15 STA`).
+- [ ] **Creación de personaje (`S.P.E.C.I.A.L.` + 3 Tag Skills):** pantalla inicial para distribuir los puntos de atributos y habilidades conectada a `CharacterStats`.
+- [ ] **Iluminación y sombras estilo Fallout 2:** `CanvasModulate` + luces suaves `PointLight2D` y sombras de contacto en personajes/objetos.
 - [ ] Sistema de guardado/carga mínimo (posición, HP, inventario, estado de quest, posición del Highwayman).
 - [ ] Verificación de `OBB_Isometric` del Highwayman contra esquinas y portón (`debug_show_obb`).
 
