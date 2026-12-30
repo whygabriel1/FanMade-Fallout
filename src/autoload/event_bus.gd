@@ -31,4 +31,6 @@ signal inventory_changed()
 signal inventory_toggled(is_open: bool)
 signal pause_toggled(is_paused: bool)
 signal quest_updated(quest_id: String, stage: int, objective_text: String)
+signal dialogue_started(speaker: Node2D, has_talking_head: bool)
+signal dialogue_ended(speaker: Node2D)
 

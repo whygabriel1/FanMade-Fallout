@@ -12,6 +12,8 @@ const QUEST_ID := "clear_zone"
 @export var idle_subfolder: String = "nmdoccaa_unarmed_idle"
 @export var sprite_scale: Vector2 = Vector2(1.65, 1.55)
 @export var quest_target_kills: int = 2
+@export var portrait_texture: Texture2D = null ## Si está asignado, usa modo Talking Head; si no, cámara en vivo estilo Fallout 2.
+@export var can_barter: bool = false ## Muestra botón TRUEQUE en el diálogo si está activo.
 
 @onready var _sprite: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
 var _hint_label: Label = null
@@ -25,13 +27,15 @@ func _ready() -> void:
 	set_collision_mask_value(1, false)
 	_setup_sprite()
 	_build_hint_label()
-	_ensure_quest_hud()
+	# Nota: QuestHUD desactivado por estética fiel a Fallout 2; las misiones
+	# se mostrarán en el futuro Pip-Boy 2000 (tecla P). EventBus.quest_updated
+	# sigue emitiéndose para conectarlo allí.
 
 func _ensure_quest_hud() -> void:
 	if get_tree().current_scene and get_tree().current_scene.get_node_or_null("QuestHUD") == null:
 		_quest_hud = QuestHUD.new()
 		_quest_hud.name = "QuestHUD"
-		get_tree().current_scene.add_child(_quest_hud)
+		get_tree().current_scene.add_child.call_deferred(_quest_hud)
 
 func _setup_sprite() -> void:
 	if _sprite == null or sprite_folder == "":
@@ -76,7 +80,7 @@ func _build_hint_label() -> void:
 
 func _process(_delta: float) -> void:
 	var p := GameState.player
-	if p == null or not is_instance_valid(p) or _active_dialogue != null:
+	if p == null or not is_instance_valid(p) or _active_dialogue != null or GameState.is_dialogue_open:
 		_hint_label.visible = false
 		return
 	_hint_label.visible = global_position.distance_to(p.global_position) <= interact_radius
@@ -88,9 +92,15 @@ func is_click_inside(_mouse_pos: Vector2) -> bool:
 	return global_position.distance_to(p.global_position) <= interact_radius
 
 func interact_from_player() -> void:
-	if _active_dialogue != null:
+	if _active_dialogue != null or GameState.is_paused or GameState.is_inventory_open or GameState.is_dialogue_open:
 		return
 	_open_dialogue()
+
+func show_bark(text: String, color: Color = Color(0.95, 0.95, 0.72)) -> void:
+	## Frase ambiental rápida sobre la cabeza (equivalente a float_msg de Fallout 2).
+	var sc := get_tree().current_scene
+	if sc:
+		FloatingLabel.spawn(sc, global_position + Vector2(0, -118), text, color)
 
 func _open_dialogue() -> void:
 	var stage: int = int(GameState.get_quest_flag("clear_zone_stage", 0))
@@ -104,7 +114,9 @@ func _open_dialogue() -> void:
 		_active_dialogue.setup(
 			npc_name,
 			"Por fin alguien con cara de saber disparar. Unas criaturas y raiders rondan el patio. Si eliminas a %d, te doy 50 Caps y 2 Stimpaks." % quest_target_kills,
-			["Acepto el encargo.", "Ahora no, gracias."]
+			["Acepto el encargo.", "Ahora no, gracias."],
+			self,
+			portrait_texture
 		)
 		_active_dialogue.option_selected.connect(func(idx: int):
 			if idx == 0:
@@ -119,7 +131,9 @@ func _open_dialogue() -> void:
 		_active_dialogue.setup(
 			npc_name,
 			"¿Ya despejaste la zona? Llevas %d de %d eliminados." % [kills, quest_target_kills],
-			["Sigo en ello."]
+			["Sigo en ello."],
+			self,
+			portrait_texture
 		)
 		_active_dialogue.option_selected.connect(func(_idx: int):
 			_active_dialogue.close_dialogue()
@@ -128,19 +142,23 @@ func _open_dialogue() -> void:
 		_active_dialogue.setup(
 			npc_name,
 			"¡Buen trabajo! El patio está mucho más tranquilo. Aquí tienes lo prometido.",
-			["Gracias, Doc. (Recibir 50 Caps + 2 Stimpaks)"]
+			["Gracias, Doc. (Recibir 50 Caps + 2 Stimpaks)"],
+			self,
+			portrait_texture
 		)
 		_active_dialogue.option_selected.connect(func(_idx: int):
 			_give_reward()
 			GameState.set_quest_flag("clear_zone_stage", 3)
-			EventBus.quest_updated.emit(QUEST_ID, 3, "Despeja la zona ✓ (Recompensa recibida)")
+			EventBus.quest_updated.emit(QUEST_ID, 3, "Despeja la zona (Completada)")
 			_active_dialogue.close_dialogue()
 		)
 	else:
 		_active_dialogue.setup(
 			npc_name,
 			"Gracias otra vez por limpiar el sector. El Highwayman debería tener el paso despejado.",
-			["Nos vemos, Doc."]
+			["Nos vemos, Doc."],
+			self,
+			portrait_texture
 		)
 		_active_dialogue.option_selected.connect(func(_idx: int):
 			_active_dialogue.close_dialogue()

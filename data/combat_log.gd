@@ -4,6 +4,8 @@ extends CanvasLayer
 ## Log de combate — esquina inferior izquierda, al ras con el Attack HUD.
 ## Misma altura que el Attack HUD (~68px). Máximo 2 entradas visibles.
 
+signal message_logged(message: String, color: Color)
+
 const MAX_ENTRIES:    int   = 2       # solo 2 líneas visibles
 const ENTRY_LIFETIME: float = 5.5
 const FADE_DURATION:  float = 1.2
@@ -64,6 +66,7 @@ func _build_ui() -> void:
 #   API pública — añadir entrada
 # ─────────────────────────────────────────────────────────
 func add_entry(message: String, color: Color) -> void:
+	message_logged.emit(message, color)
 	var icon := _icon_from_message(message)
 	var time  := _timestamp()
 

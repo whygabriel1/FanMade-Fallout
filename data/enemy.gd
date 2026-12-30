@@ -151,6 +151,11 @@ func _physics_process(delta: float) -> void:
 		_update_corpse_hint()
 		return
 
+	# Fallout 2: isoDisable() — congelar IA/movimiento durante diálogos
+	if GameState.is_dialogue_open:
+		velocity = Vector2.ZERO
+		return
+
 	# Cooldown de ataque
 	if not _can_attack:
 		_attack_timer -= delta

@@ -9,6 +9,9 @@ const SFX_BASE_PATH := "res://data/audio/sfx/"
 var _players: Array[AudioStreamPlayer] = []
 var _next_idx: int = 0
 var _cache: Dictionary = {}
+var _music_player: AudioStreamPlayer = null
+var _saved_music_db: float = 0.0
+var _dialogue_ducked: bool = false
 
 func _ready() -> void:
 	for i in range(POOL_SIZE):
@@ -57,4 +60,30 @@ func _get_stream(file_stem: String) -> AudioStream:
 		_cache[file_stem] = s
 		return s
 	return null
+
+func register_music_player(player: AudioStreamPlayer) -> void:
+	_music_player = player
+
+func enter_dialogue_audio(has_talking_head: bool) -> void:
+	if _music_player == null or not is_instance_valid(_music_player):
+		return
+	if _dialogue_ducked:
+		return
+	_dialogue_ducked = true
+	_saved_music_db = _music_player.volume_db
+	if has_talking_head:
+		# Fallout 2: backgroundSoundDelete() cuando hay Talking Head
+		_music_player.stream_paused = true
+	else:
+		# Fallout 2: gMusicVolume / 2 (~ -6 dB) para NPCs comunes
+		_music_player.volume_db = _saved_music_db - 6.0
+
+func exit_dialogue_audio() -> void:
+	if not _dialogue_ducked:
+		return
+	_dialogue_ducked = false
+	if _music_player == null or not is_instance_valid(_music_player):
+		return
+	_music_player.stream_paused = false
+	_music_player.volume_db = _saved_music_db
 

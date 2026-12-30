@@ -67,10 +67,11 @@ static func resolve_melee_attack(
 	result["critical"]  = result["roll_crit"] <= attacker.luck
 
 	if result["critical"]:
-		# Crítico: daño ×2, ignora DT (pero no DR)
+		# Crítico: daño x2, ignora DT (pero no DR)
 		result["damage_raw"]   = result["damage_raw"] * 2
 		result["damage_final"] = int(result["damage_raw"] * (1.0 - target.damage_resistance))
-		result["message"] = "¡CRÍTICO!  %d dmg  (×2, ignora DT)" % result["damage_final"]
+		result["message"] = "CRITICO! %d dmg (d%d/%d, x2, ignora DT)" % [
+			result["damage_final"], result["roll_hit"], hit_chance]
 		result["color"]   = Color(1.0, 0.3, 0.1)   # naranja-rojo
 	else:
 		# Normal: aplicar DT luego DR
@@ -78,11 +79,12 @@ static func resolve_melee_attack(
 		result["damage_final"] = int(after_dt * (1.0 - target.damage_resistance))
 
 		if result["damage_final"] == 0:
-			result["message"] = "Sin daño  (bloqueado por DT %d)" % target.damage_threshold
+			result["message"] = "Sin daño (d%d/%d, blq. DT %d)" % [
+				result["roll_hit"], hit_chance, target.damage_threshold]
 			result["color"]   = Color(0.4, 0.8, 1.0)  # azul claro
 		else:
-			result["message"] = "%d dmg  (dado %d − DT %d)" % [
-				result["damage_final"], result["damage_raw"], target.damage_threshold]
+			result["message"] = "%d dmg (d%d/%d, %d - DT %d)" % [
+				result["damage_final"], result["roll_hit"], hit_chance, result["damage_raw"], target.damage_threshold]
 			result["color"]   = Color(1.0, 0.9, 0.9)  # blanco rosado
 
 	return result
@@ -123,14 +125,20 @@ static func resolve_ranged_attack(
 	if result["critical"]:
 		result["damage_raw"]   = result["damage_raw"] * 2
 		result["damage_final"] = int(result["damage_raw"] * (1.0 - target.damage_resistance))
-		result["message"] = "¡CRÍTICO!  %d dmg" % result["damage_final"]
+		result["message"] = "CRITICO! %d dmg (d%d/%d, x2, ignora DT)" % [
+			result["damage_final"], result["roll_hit"], hit_chance]
 		result["color"]   = Color(1.0, 0.3, 0.1)
 	else:
 		var after_dt := maxi(0, result["damage_raw"] - target.damage_threshold)
 		result["damage_final"] = int(after_dt * (1.0 - target.damage_resistance))
-		result["message"] = "%d dmg" % result["damage_final"] if result["damage_final"] > 0 \
-			else "Sin daño (DT %d)" % target.damage_threshold
-		result["color"] = Color(1.0, 0.9, 0.9) if result["damage_final"] > 0 else Color(0.4, 0.8, 1.0)
+		if result["damage_final"] == 0:
+			result["message"] = "Sin daño (d%d/%d, DT %d)" % [
+				result["roll_hit"], hit_chance, target.damage_threshold]
+			result["color"] = Color(0.4, 0.8, 1.0)
+		else:
+			result["message"] = "%d dmg (d%d/%d, %d - DT %d)" % [
+				result["damage_final"], result["roll_hit"], hit_chance, result["damage_raw"], target.damage_threshold]
+			result["color"] = Color(1.0, 0.9, 0.9)
 
 	return result
 

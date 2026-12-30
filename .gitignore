@@ -7,3 +7,6 @@
 *.bak
 .DS_Store
 Thumbs.db
+
+# Ignorar .import residuales en carpeta excluida por .gdignore
+data/character_vault_auto/**/*.import

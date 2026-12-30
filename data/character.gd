@@ -64,8 +64,11 @@ var _inventory_layer: CanvasLayer = null
 var _inventory_panel: Control = null
 var _inventory_open: bool = false
 
-# ── Referencia al AttackHUD (para actualizar arma) ───────
+# ── Referencia al AttackHUD / DebugHUD / FalloutHUD ──────
+var _debug_hud: DebugHUD = null
 var _attack_hud: AttackHUD = null
+var _fallout_hud: FalloutHUD = null
+var _debug_hud_mode: bool = false
 
 # ── Pausa ────────────────────────────────────────────────
 var _pause_layer: CanvasLayer = null
@@ -144,9 +147,9 @@ func _ready() -> void:
 	_apply_stats_to_movement()
 	# ── Debug HUD ─────────────────────────────────
 	if show_debug_hud:
-		var hud := DebugHUD.new()
-		add_child(hud)
-		hud.setup(stats, self)
+		_debug_hud = DebugHUD.new()
+		add_child(_debug_hud)
+		_debug_hud.setup(stats, self)
 	# ── Attack HUD (Fase 3) ────────────────────────
 	_attack_hud = AttackHUD.new()
 	add_child(_attack_hud)
@@ -166,6 +169,12 @@ func _ready() -> void:
 	# Ítems de muestra (se quitan cuando haya loot real)
 	inventory.add_item(ItemData.make_stimpak(3))
 	inventory.add_item(ItemData.make_ammo_10mm(96))
+
+	# ── HUD clásico Fallout 2 (iface.png) — F3 alterna a Debug HUD ──
+	_fallout_hud = FalloutHUD.new()
+	add_child(_fallout_hud)
+	_fallout_hud.setup(stats, self, equipped_weapon, inventory, _combat_log)
+	_set_debug_hud_mode(false)
 	inventory.add_item(ItemData.make_caps(120))
 	# Registrar tecla B para cambiar arma
 	if not InputMap.has_action("switch_weapon"):
@@ -229,7 +238,7 @@ func _ready() -> void:
 	sprite.animation_finished.connect(_on_animation_finished)
 
 func _physics_process(delta: float) -> void:
-	if _is_dead:
+	if _is_dead or GameState.is_dialogue_open:
 		velocity = Vector2.ZERO
 		move_and_slide()
 		return
@@ -313,6 +322,9 @@ func _update_aim() -> void:
 			aim_ray.target_position = aim_dir.normalized() * 1000.0
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Durante diálogo activo, DialoguePanel gestiona ESC y las opciones
+	if GameState.is_dialogue_open:
+		return
 	# ESC: cierra inventario si está abierto, si no abre/cierra pausa
 	if event.is_action_pressed("ui_cancel"):
 		if _inventory_open:
@@ -334,6 +346,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_perform_reload()
 	elif event is InputEventKey and event.pressed and not event.is_echo() and event.physical_keycode == KEY_F:
 		_toggle_fire_mode()
+	elif event is InputEventKey and event.pressed and not event.is_echo() and event.physical_keycode == KEY_F3:
+		_toggle_debug_hud_mode()
 
 func _toggle_inventory() -> void:
 	if _inventory_open:
@@ -1483,6 +1497,8 @@ func _apply_pending_weapon_swap() -> void:
 		_clear_shoot_animations()
 		if _attack_hud:
 			_attack_hud.update_weapon(equipped_weapon)
+		if _fallout_hud:
+			_fallout_hud.update_weapon(equipped_weapon)
 	else:
 		var slot_item: ItemData = inventory.slot_item1 if _weapon_slot == 1 else inventory.slot_item2
 		if slot_item != null:
@@ -1491,6 +1507,22 @@ func _apply_pending_weapon_swap() -> void:
 			_try_play_draw_animation()
 			if _attack_hud:
 				_attack_hud.update_weapon(equipped_weapon)
+			if _fallout_hud:
+				_fallout_hud.update_weapon(equipped_weapon)
+
+func _toggle_debug_hud_mode() -> void:
+	_set_debug_hud_mode(not _debug_hud_mode)
+
+func _set_debug_hud_mode(enabled: bool) -> void:
+	_debug_hud_mode = enabled
+	if _fallout_hud != null and is_instance_valid(_fallout_hud):
+		_fallout_hud.visible = not enabled
+	if _debug_hud != null and is_instance_valid(_debug_hud):
+		_debug_hud.visible = enabled
+	if _attack_hud != null and is_instance_valid(_attack_hud):
+		_attack_hud.visible = enabled
+	if _combat_log != null and is_instance_valid(_combat_log):
+		_combat_log.visible = enabled
 
 ## Elimina todas las animaciones del arma (shoot, single, reload, draw, idle)
 func _clear_shoot_animations() -> void:

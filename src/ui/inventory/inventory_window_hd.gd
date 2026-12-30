@@ -100,8 +100,8 @@ func _build_ui() -> void:
 		var fid: Filter = tab["id"]
 		var btn := Button.new()
 		btn.text = String(tab["label"])
-		btn.custom_minimum_size = Vector2(96, 34)
-		btn.add_theme_font_size_override("font_size", 12)
+		btn.custom_minimum_size = Vector2(108, 34)
+		btn.add_theme_font_size_override("font_size", 18) # 2x exacto de font1.fnt
 		btn.pressed.connect(func():
 			_filter = fid
 			_refresh()
@@ -114,7 +114,7 @@ func _build_ui() -> void:
 	filter_hbox.add_child(spacer)
 
 	_caps_lbl = Label.new()
-	_caps_lbl.add_theme_font_size_override("font_size", 14)
+	_caps_lbl.add_theme_font_size_override("font_size", 18)
 	_caps_lbl.add_theme_color_override("font_color", FalloutTheme.COL_AMBER)
 	_caps_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	filter_hbox.add_child(_caps_lbl)
@@ -125,7 +125,7 @@ func _build_ui() -> void:
 	filter_hbox.add_child(sep)
 
 	_weight_lbl = Label.new()
-	_weight_lbl.add_theme_font_size_override("font_size", 14)
+	_weight_lbl.add_theme_font_size_override("font_size", 18)
 	_weight_lbl.add_theme_color_override("font_color", FalloutTheme.COL_CRT_GREEN)
 	_weight_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	filter_hbox.add_child(_weight_lbl)
@@ -144,14 +144,21 @@ func _build_ui() -> void:
 
 	# 3. Vista previa del Morador (x=626..874, y=148..336)
 	var prev := TextureRect.new()
-	prev.position = Vector2(628, 148)
-	prev.size = Vector2(244, 188)
+	prev.position = Vector2(628, 158)
+	prev.size = Vector2(244, 168)
 	prev.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	prev.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	prev.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	prev.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if ResourceLoader.exists(PREVIEW_PATH):
-		prev.texture = load(PREVIEW_PATH) as Texture2D
+		var raw_tex := load(PREVIEW_PATH) as Texture2D
+		if raw_tex != null:
+			# Recorta los márgenes transparentes de down_right.png (128x128 -> bbox 50,64..78,128)
+			# para centrar y escalar correctamente al personaje sin modificar el archivo original.
+			var atlas := AtlasTexture.new()
+			atlas.atlas = raw_tex
+			atlas.region = Rect2(46, 60, 36, 68)
+			prev.texture = atlas
 	_board.add_child(prev)
 
 	# 4. 3 bahías de equipo (ARMADURA, ARMA 1, ARMA 2)
@@ -167,7 +174,7 @@ func _build_ui() -> void:
 		sbtn.size = r.size
 		sbtn.flat = true
 		sbtn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		sbtn.add_theme_font_size_override("font_size", 13)
+		sbtn.add_theme_font_size_override("font_size", 18)
 		sbtn.add_theme_color_override("font_color", FalloutTheme.COL_TEXT)
 		sbtn.add_theme_color_override("font_hover_color", FalloutTheme.COL_AMBER)
 		sbtn.pressed.connect(func():
@@ -230,7 +237,7 @@ func _refresh() -> void:
 		var empty_lbl := Label.new()
 		empty_lbl.text = "Sin objetos en esta categoría."
 		empty_lbl.add_theme_color_override("font_color", Color(0.55, 0.58, 0.50))
-		empty_lbl.add_theme_font_size_override("font_size", 13)
+		empty_lbl.add_theme_font_size_override("font_size", 18)
 		_list_vbox.add_child(empty_lbl)
 	else:
 		for item in filtered:
@@ -286,7 +293,7 @@ func _make_item_row(item: ItemData) -> Control:
 	name_lbl.text = item.display_name + qty
 	name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	name_lbl.add_theme_font_size_override("font_size", 14)
+	name_lbl.add_theme_font_size_override("font_size", 18)
 	name_lbl.add_theme_color_override("font_color", FalloutTheme.COL_CRT_GREEN if is_sel else FalloutTheme.COL_TEXT)
 	name_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hb.add_child(name_lbl)
@@ -294,7 +301,7 @@ func _make_item_row(item: ItemData) -> Control:
 	var w_lbl := Label.new()
 	w_lbl.text = "%.1f lb" % item.get_total_weight()
 	w_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	w_lbl.add_theme_font_size_override("font_size", 12)
+	w_lbl.add_theme_font_size_override("font_size", 18)
 	w_lbl.add_theme_color_override("font_color", Color(0.65, 0.70, 0.58))
 	w_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hb.add_child(w_lbl)
@@ -309,14 +316,43 @@ func _update_slot_btn(key: String, item: ItemData, empty_txt: String) -> void:
 	var btn := _slot_btns.get(key) as Button
 	if btn == null:
 		return
+	for c in btn.get_children():
+		c.queue_free()
+	btn.text = ""
+	btn.icon = null
 	if item != null:
-		btn.text = "  " + item.display_name
-		btn.icon = item.icon
-		btn.expand_icon = true
 		btn.tooltip_text = "Clic para desequipar"
+		var hb := HBoxContainer.new()
+		hb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		hb.offset_left = 8
+		hb.offset_right = -8
+		hb.offset_top = 4
+		hb.offset_bottom = -4
+		hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hb.add_theme_constant_override("separation", 8)
+		btn.add_child(hb)
+
+		if item.icon != null:
+			var ic := TextureRect.new()
+			ic.texture = item.icon
+			ic.custom_minimum_size = Vector2(56, 44)
+			ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			hb.add_child(ic)
+
+		var lbl := Label.new()
+		lbl.text = item.display_name
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lbl.add_theme_font_size_override("font_size", 18)
+		lbl.add_theme_color_override("font_color", FalloutTheme.COL_TEXT)
+		lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hb.add_child(lbl)
 	else:
 		btn.text = "  " + empty_txt
-		btn.icon = null
 		btn.tooltip_text = ""
 
 func _refresh_details() -> void:
@@ -327,13 +363,16 @@ func _refresh_details() -> void:
 		_selected_item = null
 		var hdr := Label.new()
 		hdr.text = "ESTADÍSTICAS DEL MORADOR"
-		hdr.add_theme_font_size_override("font_size", 13)
+		var hdr_font := FalloutTheme.get_header_font()
+		if hdr_font != null:
+			hdr.add_theme_font_override("font", hdr_font)
+		hdr.add_theme_font_size_override("font_size", 16) # 1x exacto de font3.fnt
 		hdr.add_theme_color_override("font_color", FalloutTheme.COL_AMBER)
 		_detail_vbox.add_child(hdr)
 		if _stats != null:
 			var info := Label.new()
 			info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			info.add_theme_font_size_override("font_size", 13)
+			info.add_theme_font_size_override("font_size", 18)
 			info.add_theme_color_override("font_color", FalloutTheme.COL_CRT_GREEN)
 			info.text = "HP: %d / %d\nAC: %d  |  DT: %d  |  DR: %d%%\n\nFUE: %d   PER: %d   RES: %d\nCAR: %d   INT: %d   AGI: %d\nSUE: %d\n\nArmas peq.: %d  |  Melé: %d" % [
 				_stats.current_hp, _stats.max_hp,
@@ -358,20 +397,23 @@ func _refresh_details() -> void:
 
 	var nm := Label.new()
 	nm.text = it.display_name
-	nm.add_theme_font_size_override("font_size", 16)
+	var nm_font := FalloutTheme.get_header_font()
+	if nm_font != null:
+		nm.add_theme_font_override("font", nm_font)
+	nm.add_theme_font_size_override("font_size", 16) # 1x exacto de font3.fnt
 	nm.add_theme_color_override("font_color", FalloutTheme.COL_AMBER)
 	_detail_vbox.add_child(nm)
 
 	var desc := Label.new()
 	desc.text = it.description
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc.add_theme_font_size_override("font_size", 13)
+	desc.add_theme_font_size_override("font_size", 18)
 	desc.add_theme_color_override("font_color", FalloutTheme.COL_TEXT)
 	_detail_vbox.add_child(desc)
 
-	var stat_txt := "Tipo: %s\nValor: %d Caps  |  Peso: %.2f lb" % [it.get_type_label(), it.value, it.weight]
+	var stat_txt := "Tipo: %s\nValor: %d Caps\nPeso: %.2f lb" % [it.get_type_label(), it.value, it.weight]
 	if it.item_type == ItemData.Type.WEAPON:
-		stat_txt += "\nDaño: %d–%d  |  Alcance: %.0f px" % [it.damage_min, it.damage_max, it.weapon_range_px]
+		stat_txt += "\nDaño: %d-%d\nAlcance: %.0f px" % [it.damage_min, it.damage_max, it.weapon_range_px]
 		if it.is_ranged:
 			stat_txt += "\nCargador: %d / %d" % [it.current_clip, it.clip_size]
 	elif it.item_type == ItemData.Type.ARMOR:
@@ -381,7 +423,8 @@ func _refresh_details() -> void:
 
 	var st_lbl := Label.new()
 	st_lbl.text = stat_txt
-	st_lbl.add_theme_font_size_override("font_size", 12)
+	st_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	st_lbl.add_theme_font_size_override("font_size", 18)
 	st_lbl.add_theme_color_override("font_color", FalloutTheme.COL_CRT_GREEN)
 	_detail_vbox.add_child(st_lbl)
 

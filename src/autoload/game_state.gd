@@ -7,6 +7,7 @@ var active_vehicle: Node2D = null
 var is_in_vehicle: bool = false
 var is_paused: bool = false
 var is_inventory_open: bool = false
+var is_dialogue_open: bool = false
 var quest_flags: Dictionary = {}
 
 func register_player(node: Node2D) -> void:
@@ -40,5 +41,6 @@ func reset_session() -> void:
 	is_in_vehicle = false
 	is_paused = false
 	is_inventory_open = false
+	is_dialogue_open = false
 	quest_flags.clear()
 
