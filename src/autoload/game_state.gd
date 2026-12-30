@@ -8,6 +8,9 @@ var is_in_vehicle: bool = false
 var is_paused: bool = false
 var is_inventory_open: bool = false
 var is_dialogue_open: bool = false
+var is_char_creation_open: bool = false
+var has_created_character: bool = false
+var pending_character_profile: Dictionary = {}
 var quest_flags: Dictionary = {}
 
 func register_player(node: Node2D) -> void:

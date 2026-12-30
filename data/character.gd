@@ -78,6 +78,9 @@ var _paused: bool = false
 var _targeted_layer: CanvasLayer = null
 var _targeted_open: bool = false
 
+# ── Creación S.P.E.C.I.A.L. (al inicio o tecla C) ───────
+var _char_creation_layer: CanvasLayer = null
+
 # ── Fallout 2 "gEgg" cutout (transparencia detrás de muros/techos) ──
 var _egg_materials: Array[ShaderMaterial] = []
 var _egg_wall_layers: Array[TileMapLayer] = []
@@ -168,6 +171,7 @@ func _ready() -> void:
 	add_child(_combat_log)
 	# ── Registro global en GameState / EventBus ────
 	GameState.register_player(self)
+	FalloutShadow.attach_contact_shadow(self, Vector2(44, 18), Vector2(0, 2), 0.90)
 	EventBus.weapon_changed.emit(equipped_weapon)
 	EventBus.player_hp_changed.emit(stats.current_hp, stats.max_hp)
 	_combat_log.setup()
@@ -246,9 +250,22 @@ func _ready() -> void:
 	# Conectar señal de animación terminada
 	sprite.animation_finished.connect(_on_animation_finished)
 	call_deferred("_setup_fallout_egg_cutout")
+	# Aplicar perfil S.P.E.C.I.A.L. si venimos de scenes/ui/character_creation.tscn
+	if not GameState.pending_character_profile.is_empty() and stats != null:
+		var prof := GameState.pending_character_profile
+		var tags: Array[String] = []
+		for t in prof.get("tags", []):
+			tags.append(str(t))
+		stats.apply_creation_profile(
+			int(prof["strength"]), int(prof["perception"]),
+			int(prof["endurance"]), int(prof["charisma"]),
+			int(prof["intelligence"]), int(prof["agility"]),
+			int(prof["luck"]), tags, str(prof.get("name", "Morador"))
+		)
+		GameState.pending_character_profile.clear()
 
 func _physics_process(delta: float) -> void:
-	if _is_dead or GameState.is_dialogue_open or _targeted_open:
+	if _is_dead or GameState.is_dialogue_open or GameState.is_char_creation_open or _targeted_open:
 		velocity = Vector2.ZERO
 		move_and_slide()
 		return
@@ -333,8 +350,8 @@ func _update_aim() -> void:
 			aim_ray.target_position = aim_dir.normalized() * 1000.0
 
 func _unhandled_input(event: InputEvent) -> void:
-	# Durante diálogo o disparo dirigido, esos paneles gestionan sus teclas
-	if GameState.is_dialogue_open or _targeted_open:
+	# Durante diálogo, creación S.P.E.C.I.A.L. o disparo dirigido, esos paneles gestionan sus teclas
+	if GameState.is_dialogue_open or GameState.is_char_creation_open or _targeted_open:
 		return
 	# ESC: cierra inventario si está abierto, si no abre/cierra pausa
 	if event.is_action_pressed("ui_cancel"):
@@ -359,6 +376,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_toggle_fire_mode()
 	elif event is InputEventKey and event.pressed and not event.is_echo() and event.physical_keycode == KEY_V:
 		_open_targeted_shots()
+	elif event is InputEventKey and event.pressed and not event.is_echo() and event.physical_keycode == KEY_C:
+		_open_char_creation()
 	elif event is InputEventKey and event.pressed and not event.is_echo() and event.physical_keycode == KEY_F3:
 		_toggle_debug_hud_mode()
 
@@ -1616,6 +1635,7 @@ func _setup_fallout_egg_cutout() -> void:
 		if lname == "tilemaplayer2" or lname.contains("wall") or lname.contains("roof") or layer.is_in_group("egg_cutout"):
 			var smat := ShaderMaterial.new()
 			smat.shader = sh
+			smat.set_shader_parameter("is_roof", lname.contains("roof"))
 			layer.material = smat
 			_egg_materials.append(smat)
 			_egg_wall_layers.append(layer)
@@ -1631,7 +1651,7 @@ func _update_fallout_egg(delta: float) -> void:
 		for x_off in [-26.0, 0.0, 26.0]:
 			var q := PhysicsRayQueryParameters2D.create(
 				global_position + Vector2(x_off, 6.0),
-				global_position + Vector2(x_off, 155.0),
+				global_position + Vector2(x_off, 120.0),
 				1, # Capa 1: muros sólidos
 				[get_rid()]
 			)
@@ -1660,6 +1680,49 @@ func _update_fallout_egg(delta: float) -> void:
 	for smat in _egg_materials:
 		smat.set_shader_parameter("player_world_pos", global_position)
 		smat.set_shader_parameter("egg_strength", _egg_strength)
+
+# ─────────────────────────────────────────────────────────
+#  Creación de personaje S.P.E.C.I.A.L. (EDTRCRTE.FRM)
+# ─────────────────────────────────────────────────────────
+func _open_char_creation() -> void:
+	if GameState.is_char_creation_open or _paused or _is_dead:
+		return
+	GameState.is_char_creation_open = true
+	_char_creation_layer = CanvasLayer.new()
+	_char_creation_layer.layer = 95
+	_char_creation_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().current_scene.add_child(_char_creation_layer)
+
+	var cc_script := preload("res://src/ui/character_creation/character_creation_screen.gd")
+	var screen := cc_script.new() as Control
+	screen.set("standalone_mode", false)
+	_char_creation_layer.add_child(screen)
+	screen.call("setup", stats)
+	screen.connect("creation_completed", func(profile: Dictionary):
+		if stats != null:
+			var tags: Array[String] = []
+			for t in profile.get("tags", []):
+				tags.append(str(t))
+			stats.apply_creation_profile(
+				int(profile["strength"]), int(profile["perception"]),
+				int(profile["endurance"]), int(profile["charisma"]),
+				int(profile["intelligence"]), int(profile["agility"]),
+				int(profile["luck"]), tags, str(profile.get("name", "Morador"))
+			)
+		GameState.pending_character_profile.clear()
+		GameState.has_created_character = true
+		_close_char_creation()
+		EventBus.combat_message.emit("Bienvenido al yermo, %s." % stats.character_name, FalloutTheme.COL_CRT_GREEN)
+	)
+	screen.connect("creation_cancelled", func():
+		_close_char_creation()
+	)
+
+func _close_char_creation() -> void:
+	GameState.is_char_creation_open = false
+	if is_instance_valid(_char_creation_layer):
+		_char_creation_layer.queue_free()
+		_char_creation_layer = null
 
 # ─────────────────────────────────────────────────────────
 #  Sistema de Armas — ciclo B, shoot animations

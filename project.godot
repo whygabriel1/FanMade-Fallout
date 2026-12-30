@@ -25,6 +25,10 @@ EventBus="*res://src/autoload/event_bus.gd"
 GameState="*res://src/autoload/game_state.gd"
 AudioManager="*res://src/autoload/audio_manager.gd"
 
+[filesystem]
+
+import/blender/enabled=false
+
 [input]
 
 move_forward={

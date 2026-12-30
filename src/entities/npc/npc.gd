@@ -27,6 +27,7 @@ func _ready() -> void:
 	set_collision_mask_value(1, false)
 	_setup_sprite()
 	_build_hint_label()
+	FalloutShadow.attach_contact_shadow(self, Vector2(42, 17), Vector2(0, 2), 0.88)
 	# Nota: QuestHUD desactivado por estética fiel a Fallout 2; las misiones
 	# se mostrarán en el futuro Pip-Boy 2000 (tecla P). EventBus.quest_updated
 	# sigue emitiéndose para conectarlo allí.

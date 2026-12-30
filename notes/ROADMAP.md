@@ -51,7 +51,7 @@ Objetivo del **Vertical Slice**: una zona corta pero **completa y pulida** (5–
 - [x] **LootWindow moderno HD:** `lootbox_modern_hd.png` (Blender 3D + Bayer 1998) montado en `data/loot_window.gd` con `MORADOR`, `SAQUEO`, `<< TODO`, íconos y fuentes reales.
 - [ ] **Deuda de arte UI / HUD:** extraer retrato de **Doc Morales** (`art/heads/`) y pulir `AttackHUD`.
 - [x] **Targeted Shots (`V`):** cámara lenta en tiempo real (`Engine.time_scale = 0.12`) con `TargetedShotPanel` (`src/ui/combat/targeted_shot_panel.gd`), penalizaciones/bonos de crítico exactos de `fallout2-ce` (Ojos `-60/+60`, Cabeza `-40/+40`, Brazos/Ingle `-30/+30`, Piernas `-20/+20`, Torso `0`), estados tácticos en `enemy.gd` (`blinded`, `stunned`, `crippled_leg`, `crippled_arm`, `knocked_down`) y costo extra (`+35%` cooldown, `+15 STA`).
-- [ ] **Creación de personaje (`S.P.E.C.I.A.L.` + 3 Tag Skills):** pantalla inicial para distribuir los puntos de atributos y habilidades conectada a `CharacterStats`.
+- [x] **Creación de personaje (`S.P.E.C.I.A.L.` + 3 Tag Skills):** pantalla auténtica sobre `EDTRCRTE.FRM` (`src/ui/character_creation/character_creation_screen.gd`) con 5 puntos base (`1..10`, total 40), 3 Tag Skills (`+20%`), 4 perfiles rápidos, descripciones en pergamino y conexión directa a `CharacterStats` (al iniciar o con **`C`**).
 - [ ] **Iluminación y sombras estilo Fallout 2:** `CanvasModulate` + luces suaves `PointLight2D` y sombras de contacto en personajes/objetos.
 - [ ] Sistema de guardado/carga mínimo (posición, HP, inventario, estado de quest, posición del Highwayman).
 - [ ] Verificación de `OBB_Isometric` del Highwayman contra esquinas y portón (`debug_show_obb`).

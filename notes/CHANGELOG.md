@@ -4,6 +4,7 @@ Todas las novedades relevantes de este proyecto se documentan aquí siguiendo **
 
 ## [Unreleased]
 ### Added
+- **Creación de personaje `S.P.E.C.I.A.L.` + 3 Tag Skills (`EDTRCRTE.FRM`):** extraído `data/ui/frames/edtrcrte.png` (`640×480`) e implementado `CharacterCreationScreen` (`src/ui/character_creation/character_creation_screen.gd`) siguiendo `fallout2-ce/src/character_editor.cc` (7 stats en `5`, `+5` puntos libres, rango `1..10`, 3 Tag Skills `+20%`, 4 perfiles rápidos, stats derivadas en vivo y descripciones en pergamino). Se abre al iniciar la partida (con botón `SALTAR`) o con la tecla **`C`**, conectado a `CharacterStats.apply_creation_profile()`.
 - **Targeted Shots (`V`):** implementado el sistema de **Disparo Dirigido** en tiempo real con cámara lenta (`Engine.time_scale = 0.12`) siguiendo los valores exactos de `alexbatalov/fallout2-ce/src/combat.cc` (`L172`, `L3853`):
   - `CombatSystem` (`data/combat_system.gd`): `enum HitLocation` (`EYES -60%/+60% crit`, `HEAD -40%/+40%`, `LEFT_ARM/RIGHT_ARM/GROIN -30%/+30%`, `LEFT_LEG/RIGHT_LEG -20%/+20%`, `TORSO 0%`), `calc_hit_chance()`, `calc_crit_chance()`, crítico `×3` en Ojos y efectos tácticos por zona.
   - `TargetedShotPanel` (`src/ui/combat/targeted_shot_panel.gd`): ventana estilo Fallout 2 con silueta del enemigo, atajos `1..7`, `TAB` para cambiar de objetivo y `Esc`/`V` para cancelar.

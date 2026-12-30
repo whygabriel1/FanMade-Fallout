@@ -112,6 +112,8 @@ func _ready() -> void:
 	add_to_group("enemy")
 	_origin = global_position
 	_patrol_target = global_position
+	var sh_w := clampf(collision_radius * 2.6, 30.0, 56.0)
+	FalloutShadow.attach_contact_shadow(self, Vector2(sh_w, sh_w * 0.42), Vector2(0, 2), 0.85)
 	
 	# ── FISICA TOP-DOWN ─────────────────────────────
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
@@ -155,8 +157,8 @@ func _physics_process(delta: float) -> void:
 		_update_corpse_hint()
 		return
 
-	# Fallout 2: isoDisable() — congelar IA/movimiento durante diálogos
-	if GameState.is_dialogue_open:
+	# Fallout 2: isoDisable() — congelar IA/movimiento durante diálogos o creación S.P.E.C.I.A.L.
+	if GameState.is_dialogue_open or GameState.is_char_creation_open:
 		velocity = Vector2.ZERO
 		return
 

@@ -9,6 +9,12 @@ extends Resource
 signal stats_changed
 
 # ─────────────────────────────────────────────
+#  Identidad y Tag Skills (Fallout 2: 3 skills con +20%)
+# ─────────────────────────────────────────────
+@export var character_name: String = "Morador"
+@export var tagged_skills: Array[String] = []
+
+# ─────────────────────────────────────────────
 #  S.P.E.C.I.A.L.  — Atributos base (1–10)
 # ─────────────────────────────────────────────
 @export_group("S.P.E.C.I.A.L.")
@@ -157,13 +163,28 @@ func _recalculate() -> void:
 	else:
 		current_stamina = minf(current_stamina, max_stamina)
 
-	# Skills
-	skill_small_guns = 5 + (4 * agility)
-	skill_melee = 20 + (2 * (strength + endurance))
-	skill_medicine = 2 * (intelligence + perception)
-	skill_sneak = 5 + (3 * agility)
-	skill_speech = 5 * charisma
-	skill_repair = 3 * intelligence
+	# Skills (base + bono de +20% por Tag Skill de Fallout 2)
+	skill_small_guns = 5 + (4 * agility) + (20 if tagged_skills.has("small_guns") else 0)
+	skill_melee = 20 + (2 * (strength + endurance)) + (20 if tagged_skills.has("melee") else 0)
+	skill_medicine = 2 * (intelligence + perception) + (20 if tagged_skills.has("medicine") else 0)
+	skill_sneak = 5 + (3 * agility) + (20 if tagged_skills.has("sneak") else 0)
+	skill_speech = 5 * charisma + (20 if tagged_skills.has("speech") else 0)
+	skill_repair = 3 * intelligence + (20 if tagged_skills.has("repair") else 0)
+
+func apply_creation_profile(s: int, p: int, e: int, c: int, i: int, a: int, l: int, tags: Array[String], cname: String = "Morador") -> void:
+	character_name = cname.strip_edges() if not cname.strip_edges().is_empty() else "Morador"
+	tagged_skills = tags.duplicate()
+	strength = clampi(s, 1, 10)
+	perception = clampi(p, 1, 10)
+	endurance = clampi(e, 1, 10)
+	charisma = clampi(c, 1, 10)
+	intelligence = clampi(i, 1, 10)
+	agility = clampi(a, 1, 10)
+	luck = clampi(l, 1, 10)
+	_recalculate()
+	current_hp = max_hp
+	current_stamina = max_stamina
+	stats_changed.emit()
 
 # ─────────────────────────────────────────────
 #  API pública — Buffs / Debuffs
